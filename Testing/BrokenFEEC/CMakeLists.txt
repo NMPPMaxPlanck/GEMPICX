@@ -1,4 +1,5 @@
 # Tests of the BrokenFEEC module, compiled into GtestTests (single rank).
 target_sources(GtestTests PRIVATE
   BandedMatrix_test.cpp
+  BrokenFEECSpaces_test.cpp
   BrokenFEECSpline1D_test.cpp)
