@@ -187,6 +187,7 @@ TYPED_TEST(PoissonSolverFFTTypedTest, AnalyticalLowTolerance)
 
 namespace
 {
+#ifdef AMREX_USE_FFT
 /**
  * Gauss's law div(D) = rho must hold to machine precision after an FFT Poisson solve, for a rho
  * exciting all Fourier modes (mixed modes test the non-separable tensor-product Hodge)
@@ -240,6 +241,7 @@ INSTANTIATE_TEST_SUITE_P(PoissonFFT,
                                                     : "GDECHodge") +
                                     "Degree" + std::to_string(std::get<1>(info.param));
                          });
+#endif
 } // namespace
 
 enum class Operator
