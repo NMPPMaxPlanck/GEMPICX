@@ -1,0 +1,12 @@
+/**************************************************************************************************
+ * Copyright (c) 2021 GEMPICX                                                                     *
+ * SPDX-License-Identifier: BSD-3-Clause                                                          *
+ **************************************************************************************************/
+// Spline degree sets from the CMake list GEMPIC_BROKENFEEC_DEGREES = "@GEMPIC_BROKENFEEC_DEGREES@"
+#ifndef GEMPIC_BROKENFEECCOMPILEDDEGREES_H_
+#define GEMPIC_BROKENFEECCOMPILEDDEGREES_H_
+
+#define GEMPIC_BROKENFEEC_N_COMPILED_DEGREES @GEMPIC_BROKENFEEC_N_COMPILED_DEGREES@
+#define GEMPIC_BROKENFEEC_COMPILED_DEGREES @GEMPIC_BROKENFEEC_COMPILED_DEGREES@
+
+#endif // GEMPIC_BROKENFEECCOMPILEDDEGREES_H_

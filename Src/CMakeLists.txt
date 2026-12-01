@@ -2,6 +2,7 @@
 list(APPEND GEMPICX_HEADER_DIRECTORIES
      "Src"
      "Src/AMR"
+     "Src/BrokenFEEC"
      "Src/FieldSolvers"
      "Src/FieldSolvers/Poisson"
      "Src/FieldSolvers/Quasineutral"
@@ -35,6 +36,7 @@ target_sources(GEMPICX
                   GEMPIC_ComputationalDomain.cpp)
 
 add_subdirectory(AMR)
+add_subdirectory(BrokenFEEC)
 add_subdirectory(FieldSolvers)
 add_subdirectory(Filter)
 add_subdirectory(Forms)
