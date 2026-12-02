@@ -135,7 +135,7 @@ void check_field(char const file[],
  * @param fieldArr amrex::Array4, array containing field values in an easily reached accessor
  * @param fieldArr2 amrex::Array4, array containing field values in an easily reached accessor
  * @param bx amrex::Box used to find the boundaries of fieldArr and fieldArr2
- * @param tol amrex::Real, relative tolerance
+ * @param tol amrex::Real, absolute tolerance
  * @param ncomp number of components of the two multifabs
  */
 void compare_fields(char const file[],
