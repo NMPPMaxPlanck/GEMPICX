@@ -45,6 +45,19 @@ merge-request CI job fails on any diff it produces, and on new compiler warnings
 - Errors via `GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE` / `GEMPIC_ERROR`, warnings via `amrex::Warning`;
   use AMReX assertion macros directly only where device code needs them. TODOs as `/// @todo`.
   New files start with the BSD-3 banner of existing files.
+- Invalid input is an error, not a silent fallback.
+- No owning raw pointers, `new`/`delete` or C arrays: use standard containers, `std::array` and
+  `std::span`. Non-owning pointers from `.data()` only to capture data in device kernels.
+- Comments explain what the code does not say: no docstrings that restate the name; performance
+  claims come with the measurement.
+
+## Tests
+
+- Tests check properties of the result, not a reimplementation of the algorithm. Each test checks
+  something no other test already implies, against a reference that shares no code with what is
+  tested.
+- Test tolerances are relative to the magnitude and justified by the expected error: round-off
+  where the computation is exact, discretization error otherwise.
 
 ## GPU code
 
@@ -56,6 +69,9 @@ merge-request CI job fails on any diff it produces, and on new compiler warnings
 ## Commits, merge requests and issues
 
 - GitLab: https://gitlab.mpcdf.mpg.de/gempic/gempic, merge requests target `master`.
+- A merge request only contains code it uses or tests; code for later work goes in with that work.
+- No optimization without a measurement, and no alternative code paths (fallbacks, special-case
+  fast paths) unless they are tested.
 - Merge request descriptions follow `.gitlab/merge_request_templates/default.md` (also when
   created with `glab`): fill in Summary and Related issues (`closes #N`), and tick only the
   checklist items that were actually done.
