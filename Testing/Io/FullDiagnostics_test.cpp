@@ -215,7 +215,8 @@ TEST_F(FullDiagnosticsTest, FullDiagnosticsFields)
     for (amrex::MFIter mfi(mfAllDiag); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.tilebox();
-        COMPARE_FIELDS(mfAllDiag[mfi].array(), mfAllDiagExpected[mfi].array(), bx, ncomp);
+        COMPARE_FIELDS(mfAllDiag[mfi].array(), mfAllDiagExpected[mfi].array(), bx, /*tol=*/1e-14,
+                       /*ncomp=*/ncomp);
     }
 }
 
@@ -301,7 +302,8 @@ TEST_F(FullDiagnosticsTest, FullDiagnosticsCustomOperatorOutputProcessor)
     for (amrex::MFIter mfi(resultMf); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.tilebox();
-        COMPARE_FIELDS(resultMf[mfi].array(), multipliedBy5Expected[mfi].array(), bx, ncomp);
+        COMPARE_FIELDS(resultMf[mfi].array(), multipliedBy5Expected[mfi].array(), bx, /*tol=*/1e-14,
+                       /*ncomp=*/ncomp);
     }
 }
 
@@ -401,7 +403,8 @@ TEST_F(FullDiagnosticsTest, FullDiagnosticsCustomOutputProcessor)
     for (amrex::MFIter mfi(resultMf); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.tilebox();
-        COMPARE_FIELDS(resultMf[mfi].array(), phi.m_data[mfi].array(), bx, ncomp);
+        COMPARE_FIELDS(resultMf[mfi].array(), phi.m_data[mfi].array(), bx, /*tol=*/1e-14,
+                       /*ncomp=*/ncomp);
     }
 }
 } // namespace
