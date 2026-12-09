@@ -160,18 +160,19 @@ struct MonomialForm
     }
 };
 
-/* The form in V^l with form values (fieldDir + 1) (x - origin)^q, q_d the highest degree of V^l in
- * direction d. The origin lies before the domain start, so u_c / r is no polynomial: a
- * missing factor r fails the reproduction. */
-inline MonomialForm space_form (BrokenFEEC::SpaceParameters const& parameters, int dofSpace)
+//! The form in V^l with form values (fieldDir + 1) (x - origin)^q, q_d the highest degree of V^l
+//! in direction d
+inline MonomialForm space_form (BrokenFEEC::SpaceParameters const& parameters,
+                                int dofSpace,
+                                Point const& origin = {})
 {
     MonomialForm result{dofSpace, parameters.m_coordinates};
     for (int fieldDir = 0; fieldDir < 3; ++fieldDir)
     {
         result.m_formValues[fieldDir].m_coefficient = fieldDir + 1.0;
+        result.m_formValues[fieldDir].m_origin = origin;
         for (int dir = 0; dir < AMREX_SPACEDIM; ++dir)
         {
-            result.m_formValues[fieldDir].m_origin[dir] = parameters.m_domainLo[dir] - 0.5;
             bool const isN{BrokenFEEC::Impl::spline_type(dofSpace, fieldDir, dir) ==
                            BrokenFEEC::SplineType::N};
             result.m_formValues[fieldDir].m_exponents[dir] =
@@ -180,6 +181,12 @@ inline MonomialForm space_form (BrokenFEEC::SpaceParameters const& parameters, i
     }
     return result;
 }
+
+//! The dual partner of a primal form (same layout)
+template <BrokenFEEC::BrokenFieldC Primal>
+    requires(Primal::s_sequence == Sequence::primal)
+using DualOf = BrokenFEEC::BrokenField<Sequence::dual,
+                                       static_cast<Form>(3 - static_cast<int>(Primal::s_form))>;
 
 //! |a - b| <= tolerance |b| in the broken norm, for a nonzero b
 template <BrokenFEEC::BrokenFieldC Field>

@@ -70,7 +70,13 @@ void check_reproduction (BrokenFEECSpaces const& spaces)
 {
     constexpr int dofSpace{Impl::dof_space(Field::s_sequence, Field::s_form)};
     SCOPED_TRACE("V^" + std::to_string(dofSpace));
-    MonomialForm const f{space_form(spaces.parameters(), dofSpace)};
+    // Origin before the domain start, so u_c / r is no polynomial: a missing factor r fails
+    Point origin{};
+    for (int dir = 0; dir < AMREX_SPACEDIM; ++dir)
+    {
+        origin[dir] = spaces.parameters().m_domainLo[dir] - 0.5;
+    }
+    MonomialForm const f{space_form(spaces.parameters(), dofSpace, origin)};
     Field u{spaces.create<Field>()};
     project(u, f);
 

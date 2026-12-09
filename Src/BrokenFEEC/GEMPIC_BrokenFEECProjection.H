@@ -27,28 +27,6 @@ namespace Gempic::BrokenFEEC
 {
 namespace Impl
 {
-//! Whether the frame factor eta_c of field direction @p fieldDir of V^l is 1/r in cylindrical
-//! coordinates (else 1): the form value in (r, z, phi) is u_c = F_c / eta_c of the frame value
-//! F_c, with the line element r dphi, the areas r dz dphi, r dr dphi and the volume r dr
-//! dz dphi
-constexpr bool eta_is_inverse_r (int dofSpace, int fieldDir)
-{
-    switch (dofSpace)
-    {
-        case 0:
-            return false;
-        case 1:
-            return fieldDir == 2;
-        case 2:
-            return fieldDir != 2;
-        case 3:
-            return true;
-        default:
-            GEMPIC_ERROR("BrokenFEEC: dofSpace must be 0, 1, 2 or 3");
-            return false;
-    }
-}
-
 //! Whether field direction @p fieldDir of V^l is multiplied by r (projection) or divided by it
 //! (evaluation)
 inline bool scale_by_r (BrokenFEECSpaces const& spaces, int dofSpace, int fieldDir)
