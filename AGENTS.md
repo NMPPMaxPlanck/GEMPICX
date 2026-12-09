@@ -48,6 +48,8 @@ merge-request CI job fails on any diff it produces, and on new compiler warnings
 - Invalid input is an error, not a silent fallback.
 - No owning raw pointers, `new`/`delete` or C arrays: use standard containers, `std::array` and
   `std::span`. Non-owning pointers from `.data()` only to capture data in device kernels.
+- Output (and in/out) arguments come first in a function signature, before the inputs, as in
+  `amrex::MultiFab::Copy(dst, src, ...)`.
 - Comments explain what the code does not say: no docstrings that restate the name; performance
   claims come with the measurement.
 
