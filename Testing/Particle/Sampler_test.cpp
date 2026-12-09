@@ -280,18 +280,19 @@ TYPED_TEST(SamplerTest, CompareMoments)
     amrex::Vector<std::string> const& intCompNames = {};
     amrex::Vector<std::string> const& realCompNames = {"vx", "vy", "vz", "weight"};
 
-    testing::TestInfo const* const testInfo = testing::UnitTest::GetInstance()->current_test_info();
-    amrex::ignore_unused(testInfo);
-#ifndef NDEBUG
-    GEMPIC_DEBUG("Writing particles from test " + testInfo->name() + " of test suite " +
-                 testInfo->test_suite_name() + ".");
-    for (unsigned int gg = 0; gg < particles.size(); gg++)
+    if (Gempic::Utils::Verbosity::level() > 1)
     {
-        particles[gg]->WritePlotFile(
-            ("particle_test_" + std::string(testInfo->name()) + "_group" + std::to_string(gg)),
-            "particles", writeRealComp, writeIntComp, realCompNames, intCompNames);
+        testing::TestInfo const* const testInfo =
+            testing::UnitTest::GetInstance()->current_test_info();
+        amrex::Print() << "Writing particles from test " << testInfo->name() << " of test suite "
+                       << testInfo->test_suite_name() << ".\n";
+        for (unsigned int gg = 0; gg < particles.size(); gg++)
+        {
+            particles[gg]->WritePlotFile(
+                ("particle_test_" + std::string(testInfo->name()) + "_group" + std::to_string(gg)),
+                "particles", writeRealComp, writeIntComp, realCompNames, intCompNames);
+        }
     }
-#endif
 
     // in case of rejection sampling, use first particle species (dummy) to compute analytic moments
     // of distribution function

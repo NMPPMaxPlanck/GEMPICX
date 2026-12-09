@@ -330,7 +330,7 @@ void DiscreteVectorField::apply_boundary_conditions (std::array<size_t, AMREX_SP
     }
 };
 
-#ifdef GEMPIC_USE_HDF5
+#if GEMPIC_USE_HDF5
 
 namespace Impl
 {
@@ -503,7 +503,7 @@ void deserialize_from (DiscreteField& f, H5GroupHandle const& fieldGroup, Discre
 
 void serialize (DiscreteField& f, H5FileHandle const& io, DiscreteTime const& t)
 {
-#ifdef GEMPIC_USE_HDF5
+#if GEMPIC_USE_HDF5
     H5GroupHandle fieldGroup{io.h5id(), f.label(), H5GroupHandle::Mode::Create};
     H5GroupHandle scalarGroup{fieldGroup.h5id(), "SCALAR", H5GroupHandle::Mode::Create};
     Impl::serialize_into(f, scalarGroup, t);
@@ -517,7 +517,7 @@ void serialize (DiscreteField& f, H5FileHandle const& io, DiscreteTime const& t)
 
 void deserialize (DiscreteField& f, H5FileHandle const& io, DiscreteTime const& t)
 {
-#ifdef GEMPIC_USE_HDF5
+#if GEMPIC_USE_HDF5
     H5GroupHandle fieldGroup{io.h5id(), f.label(), H5GroupHandle::Mode::ReadWrite};
     H5GroupHandle scalarGroup{fieldGroup.h5id(), "SCALAR", H5GroupHandle::Mode::ReadWrite};
     Impl::deserialize_from(f, scalarGroup, t);
@@ -531,7 +531,7 @@ void deserialize (DiscreteField& f, H5FileHandle const& io, DiscreteTime const& 
 
 void serialize (DiscreteVectorField& f, H5FileHandle const& io, DiscreteTime const& t)
 {
-#ifdef GEMPIC_USE_HDF5
+#if GEMPIC_USE_HDF5
     H5GroupHandle fieldGroup{io.h5id(), f.label(), H5GroupHandle::Mode::Create};
     for (Direction dir : {Direction::xDir, Direction::yDir, Direction::zDir})
     {
@@ -549,7 +549,7 @@ void serialize (DiscreteVectorField& f, H5FileHandle const& io, DiscreteTime con
 
 void deserialize (DiscreteVectorField& vf, H5FileHandle const& io, DiscreteTime const& t)
 {
-#ifdef GEMPIC_USE_HDF5
+#if GEMPIC_USE_HDF5
     H5GroupHandle fieldGroup{io.h5id(), vf.label(), H5GroupHandle::Mode::ReadWrite};
     for (Direction dir : {Direction::xDir, Direction::yDir, Direction::zDir})
     {

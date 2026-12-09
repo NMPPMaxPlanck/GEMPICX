@@ -1646,7 +1646,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::FVreconstruction()
     // transpose
     psiphi = Gempic::mattranspose(phipsi);
 
-#ifdef USE_MKL
+#if GEMPIC_USE_MKL
     // Solve the system M * A = K
     solve_system_mkl(Mloc_hist, Id_pp, iMloc_hist, polyrec_degree_FV + 1);
     // basis conversion between stencil-histopolating basis and local GL quadrature points

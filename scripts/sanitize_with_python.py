@@ -251,7 +251,7 @@ def fix_folders_syntax(folderNames, forceMove=False, ignoreFolderNames=["build",
 def fix_files_syntax(folders, forceMove=False):
     """
     Ensure code files have one of the following styles
-    A) GEMPIC_CamelCase.H or GEMPIC_CamelCase.cpp
+    A) GEMPIC_CamelCase.H[.in] or GEMPIC_CamelCase.cpp
     B) CamelCase_test.cpp
     C) test_aNy_StYlE.cpp (deprecated)
     D) CamelCase.H or CamelCase.cpp (for files outside Src and Testing)
@@ -268,32 +268,37 @@ def fix_files_syntax(folders, forceMove=False):
     gempicCamelCase = re.compile('^GEMPIC_[A-Z][a-zA-Z0-9]*$')
     for folderName in folders:
         folderName = pathlib.Path(folderName).resolve()
-        for file in folderName.rglob('*.H'):
-            if file.stem == "GEMPICX": # Special case
+        for file in (f for f in folderName.rglob('*.H*') if ''.join(f.suffixes) in '.H.in'):
+            suffix = ''.join(file.suffixes)
+            stem = file.name.removesuffix(suffix)
+            if stem == "GEMPICX": # Special case
                 continue
-            if gempicCamelCase.fullmatch(file.stem):
+            if gempicCamelCase.fullmatch(stem):
                 if not is_licensed(file):
                     add_license(file)
                 continue
             # Filename does not match gempic file name pattern and is in source folders
-            elif (folderName.resolve().is_relative_to(srcFolder) or folderName.resolve().is_relative_to(testingFolder)):
-                newName = convert_to_gempic_name(file.stem) + file.suffix
+            elif (folderName.is_relative_to(srcFolder) or folderName.is_relative_to(testingFolder)):
+                newStem = convert_to_gempic_name(stem)
             # Filename is outside gempic source folders and CamelCase
-            elif nameCamelCase.fullmatch(file.stem):
+            elif nameCamelCase.fullmatch(stem):
                 if not is_licensed(file):
                     add_license(file)
                 continue
             # Filename is outside gempic source folders and not CamelCase
             else:
-                newName = convert_to_camel_case(file.stem) + file.suffix
+                newStem = convert_to_camel_case(stem)
 
+            newName = newStem + suffix
+            newIncludeName = newName.removesuffix('.in')
+            oldIncludeName = file.name.removesuffix('.in')
             gitmvout, _, = execute_git_mv(file, file.with_name(newName), forceMove)
             print(gitmvout)
             replacementMade = True
 
             # Update #include statements accordingly
-            codeFiles = find_files(['*.H', '*.cpp'])
-            correct_in_files(rf'(^#include ).([^">]*){file.name}[">]', rf'\1"\2{newName}"', codeFiles)
+            codeFiles = find_files(['*.H', '*.H.in', '*.cpp'])
+            correct_in_files(rf'(^#include ).([^">]*){oldIncludeName}[">]', rf'\1"\2{newIncludeName}"', codeFiles)
         
         testCase = re.compile('^[A-Z][a-zA-Z0-9]*_test$')
         outdatedTestCase = re.compile(r'^test\w*$')
@@ -629,7 +634,7 @@ def gempic_run_clang_format(folders):
         return
 
     print("Running Clang-Format ... ", end='')
-    for file in find_files(["*.cpp", "*.H"], folders=folders):
+    for file in find_files(["*.cpp", "*.H", "*.H.in"], folders=folders):
         fix_includes(file)
         clangFormatOut = subprocess.run(f'clang-format{versionString} -i -style=file {file}', shell=True, capture_output=True, text=True)
 

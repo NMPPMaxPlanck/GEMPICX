@@ -2,15 +2,15 @@
  * Copyright (c) 2021 GEMPICX                                                                     *
  * SPDX-License-Identifier: BSD-3-Clause                                                          *
  **************************************************************************************************/
-#if defined(GEMPIC_USE_MKL)
-#include <mkl.h>
-#include <mkl_lapacke.h>
-#elif defined(GEMPIC_USE_LAPACK)
-#include <lapacke.h>
-#endif
 #include <Kokkos_Profiling_ScopedRegion.hpp>
 
 #include "GEMPIC_NumTools.H"
+#if GEMPIC_USE_MKL
+#include <mkl.h>
+#include <mkl_lapacke.h>
+#elif GEMPIC_USE_LAPACK
+#include <lapacke.h>
+#endif
 
 namespace Gempic
 {
