@@ -302,7 +302,7 @@ protected:
 
 TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingPrimalFields)
 {
-    std::string saveFolder{"RDMissingPrimalFields"};
+    std::string saveFolder{"RDMissing/PrimalFields"};
     m_parameters.set("ReducedDiagnostics.saveFolder", saveFolder);
     constexpr int hodgeDegree{2};
 
@@ -330,6 +330,7 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingPrimalFields)
     // check electric field diagnostics
     // Compare with the analytical values for the fields that we have defined above
     std::ifstream inputElec(saveFolder + "/FieldElecMissing.txt");
+    ASSERT_TRUE(inputElec.is_open());
     std::string line;
     std::getline(inputElec, line); // first line not used
     std::getline(inputElec, line);
@@ -344,6 +345,7 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingPrimalFields)
     // check magnetic field diagnostics
     // Compare with the analytical values for the fields that we have defined above
     std::ifstream inputMag(saveFolder + "/FieldMagMissing.txt");
+    ASSERT_TRUE(inputMag.is_open());
     std::getline(inputMag, line); // first line not used
     std::getline(inputMag, line);
     std::stringstream splitLineB(line);
@@ -356,6 +358,7 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingPrimalFields)
     // check current field diagnostics
     // Compare with the analytical values for the fields that we have defined above
     std::ifstream inputCurrent(saveFolder + "/FieldCurrentMissing.txt");
+    ASSERT_TRUE(inputCurrent.is_open());
     std::getline(inputCurrent, line); // first line not used
     std::getline(inputCurrent, line);
     std::stringstream splitLineJ(line);
@@ -370,6 +373,7 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingPrimalFields)
     // formulas for computing the exact values of the moments that are needed
     // are given in the file test_sampler.cpp
     std::ifstream inputPart(saveFolder + "/PartDiagMissing.txt");
+    ASSERT_TRUE(inputPart.is_open());
     std::getline(inputPart, line); // first line not used
     std::getline(inputPart, line);
     std::stringstream splitLinePart(line);
@@ -399,6 +403,7 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingPrimalFields)
     redDiagn.compute_and_write_to_file(0, 1.0, m_infra, m_particles);
 
     std::ifstream inputGauss(saveFolder + "/GaussErrorMissing.txt");
+    ASSERT_TRUE(inputGauss.is_open());
     std::getline(inputGauss, line); // first line not used
     std::getline(inputGauss, line);
     std::getline(inputGauss, line); // skip first time step
@@ -413,8 +418,10 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingPrimalFields)
 
 TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingDualFields)
 {
-    std::string saveFolder{"RDMissingDualFields"};
+    std::string saveFolder{"RDMissing/DualFields/"};
     m_parameters.set("ReducedDiagnostics.saveFolder", saveFolder);
+    std::string elecSaveFolder{"RDMissing/DualFields/Elec"};
+    m_parameters.set("ReducedDiagnostics.FieldElecMissing.saveFolder", elecSaveFolder);
     constexpr int hodgeDegree{2};
 
     auto deRham = std::make_shared<FDDeRhamComplex>(m_infra, hodgeDegree, s_maxSplineDegree,
@@ -440,7 +447,8 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingDualFields)
 
     // check electric field diagnostics
     // Compare with the analytical values for the fields that we have defined above
-    std::ifstream inputElec(saveFolder + "/FieldElecMissing.txt");
+    std::ifstream inputElec(elecSaveFolder + "/FieldElecMissing.txt");
+    ASSERT_TRUE(inputElec.is_open());
     std::string line;
     std::getline(inputElec, line); // first line not used
     std::getline(inputElec, line);
@@ -455,6 +463,7 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingDualFields)
     // check magnetic field diagnostics
     // Compare with the analytical values for the fields that we have defined above
     std::ifstream inputMag(saveFolder + "/FieldMagMissing.txt");
+    ASSERT_TRUE(inputMag.is_open());
     std::getline(inputMag, line); // first line not used
     std::getline(inputMag, line);
     std::stringstream splitLineB(line);
@@ -467,6 +476,7 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingDualFields)
     // check current field diagnostics
     // Compare with the analytical values for the fields that we have defined above
     std::ifstream inputCurrent(saveFolder + "/FieldCurrentMissing.txt");
+    ASSERT_TRUE(inputCurrent.is_open());
     std::getline(inputCurrent, line); // first line not used
     std::getline(inputCurrent, line);
     std::stringstream splitLineJ(line);
@@ -481,6 +491,7 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingDualFields)
     // formulas for computing the exact values of the moments that are needed
     // are given in the file test_sampler.cpp
     std::ifstream inputPart(saveFolder + "/PartDiagMissing.txt");
+    ASSERT_TRUE(inputPart.is_open());
     std::getline(inputPart, line); // first line not used
     std::getline(inputPart, line);
     std::stringstream splitLinePart(line);
@@ -508,6 +519,7 @@ TEST_F(ReducedDiagnosticsMissingFieldsTest, ReducedDiagsMissingDualFields)
     redDiagn.compute_and_write_to_file(0, 1.0, m_infra, m_particles);
 
     std::ifstream inputGauss(saveFolder + "/GaussErrorMissing.txt");
+    ASSERT_TRUE(inputGauss.is_open());
     std::getline(inputGauss, line); // first line not used
     std::getline(inputGauss, line);
     std::getline(inputGauss, line); // skip first time step
