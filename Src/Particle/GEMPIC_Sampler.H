@@ -1207,8 +1207,13 @@ void init_particles (std::vector<std::shared_ptr<ParticleSpecies<vDim, nData>>>&
 
         Impl::sample_species(particles[species], compDom.geometry(), species, globalSamplerName,
                              rSeed);
-        GEMPIC_DEBUG("species " + std::to_string(species) + " has " +
-                     std::to_string(particles[species]->TotalNumberOfParticles()) + " particles");
+        if (Gempic::Utils::Verbosity::level() > 1)
+        {
+            amrex::Print() << "species '" << speciesNames[species] << "' (index "
+                           << std::to_string (species) << ") has "
+                           << std::to_string (particles[species]->TotalNumberOfParticles())
+                           << " particles\n";
+        }
         GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(particles[species]->OK(),
                                           (std::string("Initialization of particle species ") +
                                            std::to_string(species) + " failed.\n"));

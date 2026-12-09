@@ -5,23 +5,23 @@
 #include <array>
 #include <cmath>
 #include <iostream>
-
-#include <gtest/gtest.h>
-#if defined(GEMPIC_USE_MKL)
-#include <mkl.h>
-#include <mkl_lapacke.h>
-#elif defined(GEMPIC_USE_LAPACK)
-#include <lapacke.h>
-#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <vector>
+
+#include <gtest/gtest.h>
 
 #include <AMReX.H>
 
 #include "GEMPIC_FieldMethods.H"  // Psi0MomentGenerator and LUdcmp
 #include "GEMPIC_Interpolation.H" // basis functions
 #include "GEMPIC_NumTools.H"      // basis functions
+#if GEMPIC_USE_MKL
+#include <mkl.h>
+#include <mkl_lapacke.h>
+#elif GEMPIC_USE_LAPACK
+#include <lapacke.h>
+#endif
 #include "TestUtils/GEMPIC_TestUtils.H"
 
 using namespace Gempic;
@@ -40,7 +40,7 @@ void print_int_vector (char const* desc, IntType n, IntType* a)
 
 TEST(LapackTest, SolveSmallSystem)
 {
-#ifndef GEMPIC_USE_LAPACK_OR_MKL
+#if !GEMPIC_USE_LAPACK_OR_MKL
     GTEST_SKIP() << "No LAPACK tests because the LAPACK package is not available";
 #else
     {

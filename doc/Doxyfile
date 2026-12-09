@@ -130,7 +130,11 @@ INPUT                  = ../Src
 # *.vhdl, *.ucf, *.qsf and *.ice.
 
 FILE_PATTERNS          = *.H \
+                         *.H.in \
                          *.cpp
+
+# Configured headers (*.H.in) are C++ headers
+EXTENSION_MAPPING      = in=C++
 
 # The RECURSIVE tag can be used to specify whether or not subdirectories should
 # be searched for input files as well.

@@ -9,12 +9,6 @@
 #include <cmath>
 #include <limits>
 #include <memory>
-#if defined(GEMPIC_USE_MKL)
-#include <mkl.h>
-#include <mkl_lapacke.h>
-#elif defined(GEMPIC_USE_LAPACK)
-#include <lapacke.h>
-#endif
 #include <type_traits>
 #include <typeindex>
 #include <utility>
@@ -29,6 +23,12 @@
 #include <AMReX_Periodicity.H>
 
 #include "GEMPIC_Config.H"
+#if GEMPIC_USE_MKL
+#include <mkl.h>
+#include <mkl_lapacke.h>
+#elif GEMPIC_USE_LAPACK
+#include <lapacke.h>
+#endif
 
 namespace Gempic
 {
@@ -1048,7 +1048,7 @@ template <std::size_t nSize>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE amrex::Real condition_number (
     std::array<amrex::Real, nSize * nSize> const& aFlat)
 {
-#ifdef GEMPIC_USE_LAPACK_OR_MKL
+#if GEMPIC_USE_LAPACK_OR_MKL
     std::array<lapack_int, nSize> ipiv{};
     std::array<amrex::Real, nSize * nSize> A_copy = aFlat;
 
@@ -1090,7 +1090,7 @@ GEMPIC_FORCE_INLINE amrex::Real condition_number (std::vector<amrex::Real> const
     int nSize{static_cast<int>(std::sqrt(flatA.size()))};
     GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(nSize * nSize == static_cast<int>(flatA.size()),
                                       "flatA is not an NxN square");
-#ifdef GEMPIC_USE_LAPACK_OR_MKL
+#if GEMPIC_USE_LAPACK_OR_MKL
     std::vector<lapack_int> ipiv(nSize);
     std::vector<amrex::Real> aInv = flatA;
     lapack_int info =
@@ -1153,7 +1153,7 @@ AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void matrix_inverse (
     std::array<std::array<amrex::Real, nSize>, nSize> const& aIn,
     std::array<std::array<amrex::Real, nSize>, nSize>& aInv)
 {
-#ifdef GEMPIC_USE_LAPACK_OR_MKL
+#if GEMPIC_USE_LAPACK_OR_MKL
     lapack_int const n = static_cast<lapack_int>(nSize);
     std::array<amrex::Real, n * n> flatA{};
     std::array<lapack_int, n> ipiv{};
@@ -1192,7 +1192,7 @@ GEMPIC_FORCE_INLINE void matrix_inverse (std::vector<amrex::Real>& aInvFlat,
 {
     int nSize = static_cast<int>(std::sqrt(aFlat.size()));
     AMREX_ASSERT(nSize * nSize == static_cast<int>(aFlat.size()));
-#ifdef GEMPIC_USE_LAPACK_OR_MKL
+#if GEMPIC_USE_LAPACK_OR_MKL
     std::vector<amrex::Real> A_copy = aFlat; // LAPACK overwrites input
     std::vector<lapack_int> ipiv(nSize);
 
@@ -1252,7 +1252,7 @@ AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void solve_system (
     std::array<amrex::Real, nSize * nSize> const& aIn,
     std::array<amrex::Real, nSize * nSize> const& bIn)
 {
-#ifdef GEMPIC_USE_LAPACK_OR_MKL
+#if GEMPIC_USE_LAPACK_OR_MKL
     lapack_int const n = static_cast<lapack_int>(nSize);
     lapack_int const nrhs = 1;
 
@@ -1487,7 +1487,7 @@ GEMPIC_FORCE_INLINE void solve_system (std::vector<amrex::Real>& xOut,      // f
 {
     assert(!aIn.empty());
 
-#ifdef GEMPIC_USE_LAPACK_OR_MKL
+#if GEMPIC_USE_LAPACK_OR_MKL
     int N{static_cast<int>(std::sqrt(aIn.size()))};
     assert(N * N == static_cast<int>(aIn.size()) && "aIn size is not a perfect square");
     int nrhs{static_cast<int>(bIn.size()) / N};

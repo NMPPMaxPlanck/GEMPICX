@@ -35,7 +35,7 @@ int main_new_mhdpde ()
 {
     Gempic::Utils::Verbosity::set_level(1);
     int myrank, nMPIranks;
-    mpi_debugging(myrank, nMPIranks);
+    Gempic::Utils::mpi_debugging(myrank, nMPIranks);
 
     // Add my new custom strategy
     std::string mIOcustomId{"HighResSubcellOutputProcessor"};

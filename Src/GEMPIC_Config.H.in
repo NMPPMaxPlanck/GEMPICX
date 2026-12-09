@@ -6,6 +6,7 @@
 #define GEMPIC_CONFIG_H_
 #include <math.h>
 #include <numbers>
+#include <stdexcept>
 #include <string>
 #include <variant>
 
@@ -22,9 +23,13 @@
 #define GEMPIC_FORCE_INLINE AMREX_FORCE_INLINE
 #endif
 
-#if defined(GEMPIC_USE_LAPACK) || defined(GEMPIC_USE_MKL)
-#define GEMPIC_USE_LAPACK_OR_MKL
-#endif
+// Build options, set at configure time by CMake
+#cmakedefine01 GEMPIC_USE_HDF5
+#cmakedefine01 GEMPIC_USE_LAPACK
+#cmakedefine01 GEMPIC_USE_MKL
+#cmakedefine01 GEMPIC_DEBUG_MESSAGES
+
+#define GEMPIC_USE_LAPACK_OR_MKL (GEMPIC_USE_LAPACK || GEMPIC_USE_MKL)
 
 /**
  * The GEMPIC_D_MULT(a,b,c) macro multiplies the elements of a
@@ -221,7 +226,7 @@
  *      Otherwise messages of different processes are likely to be merged.
  *      - It is useful to prepend the MPI rank to the message.
  */
-#ifdef GEMPIC_DEBUG_MESSAGES
+#if GEMPIC_DEBUG_MESSAGES
 #define GEMPIC_DEBUG(MSG) std::cerr << std::string(MSG) << std::endl;
 #else
 #define GEMPIC_DEBUG(MSG)
@@ -248,7 +253,20 @@ enum Direction : unsigned int
     noDir
 };
 
-std::string direction_to_string(Direction);
+inline std::string direction_to_string (Direction d)
+{
+    switch (d)
+    {
+        case Direction::xDir:
+            return "x";
+        case Direction::yDir:
+            return "y";
+        case Direction::zDir:
+            return "z";
+        default:
+            throw std::runtime_error("Unknown direction given to direction_to_string");
+    }
+}
 
 // deRham enum
 enum class Sequence

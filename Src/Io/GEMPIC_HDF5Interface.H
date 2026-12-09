@@ -24,13 +24,16 @@
 #ifndef GEMPIC_HDF5INTERFACE_H_
 #define GEMPIC_HDF5INTERFACE_H_
 
-#ifdef GEMPIC_USE_HDF5
 #include <array>
-#include <hdf5.h>
 #include <mpi.h>
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+#include "GEMPIC_Config.H"
+
+#if GEMPIC_USE_HDF5
+#include <hdf5.h>
 #else
 using hsize_t = std::size_t;
 #endif
@@ -38,7 +41,7 @@ using hsize_t = std::size_t;
 namespace Gempic
 {
 
-#ifdef GEMPIC_USE_HDF5
+#if GEMPIC_USE_HDF5
 
 template <typename T>
 auto check_hdf5 (T const& status)

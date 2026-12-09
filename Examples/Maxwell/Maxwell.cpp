@@ -12,6 +12,7 @@
 #include "GEMPIC_Initialize.H"
 #include "GEMPIC_MaxwellInit.H"
 #include "GEMPIC_MaxwellPDE.H"
+#include "GEMPIC_Mpi.H"
 #include "GEMPIC_NumTools.H"
 #include "GEMPIC_RungeKutta.H"
 #include "GEMPIC_Solvers.H"
@@ -26,21 +27,9 @@ int main (int argc, char* argv[])
     Gempic::Utils::Verbosity::set_level(1);
     Gempic::Io::Parameters parameters{};
 
-#ifdef MPIDEBUG
     int myrank, nMPIranks;
-    nMPIranks = 1;
-    myrank = 0;
-    int temp;
-    MPI_Comm_size(MPI_COMM_WORLD, &nMPIranks);
-    MPI_Comm_rank(MPI_COMM_WORLD, &myrank);
-    if (myrank == 0)
-    {
-        std::cout << "MPI debug mode on";
-        std::cout << "Please attach to process, then enter a number and hit RETURN.";
-        std::cin >> temp;
-    }
-    MPI_Barrier(MPI_COMM_WORLD); // All threads will wait here until you give thread 0 an input
-#endif
+    Gempic::Utils::mpi_debugging(myrank, nMPIranks);
+
     {
         std::string mIOcustomId{"HighResSubcellOutputProcessor"};
         // Add my new custom strategy

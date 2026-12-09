@@ -29,9 +29,10 @@ list(TRANSFORM GEMPICX_HEADER_DIRECTORIES PREPEND "${PROJECT_SOURCE_DIR}/")
 target_include_directories(GEMPICX PUBLIC
                            ${GEMPICX_HEADER_DIRECTORIES})
 
+gempic_create_and_link_cmake_constants_file(GEMPIC_Config.H.in)
+
 target_sources(GEMPICX
                 PRIVATE
-                  GEMPIC_Config.cpp
                   GEMPIC_Initialize.cpp
                   GEMPIC_ComputationalDomain.cpp)
 

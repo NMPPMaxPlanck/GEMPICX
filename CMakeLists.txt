@@ -63,9 +63,6 @@ add_library(GEMPICX::GEMPICX ALIAS GEMPICX)
 if(GEMPICX_PKG_VERSION)
   set_target_properties(GEMPICX PROPERTIES VERSION ${GEMPICX_PKG_VERSION})
 endif()
-if(GEMPIC_DEBUG_MESSAGES)
-  target_compile_definitions(GEMPICX PRIVATE GEMPIC_DEBUG_MESSAGES)
-endif()
 
 # Add subfolder with source files of the library
 add_subdirectory(Src)
@@ -79,10 +76,6 @@ gempic_FetchContent_Declare(
 set(GIT_WORKING_DIR ${PROJECT_SOURCE_DIR} CACHE STRING "Internal cmake_git_version_tracking option set within GEMPIC")
 FetchContent_MakeAvailable(cmake_git_version_tracking)
 gempic_suppress_third_party_warnings(TARGET cmake_git_version_tracking)
-
-if(${GEMPIC_USE_HDF5})
-  target_compile_definitions(GEMPICX PRIVATE GEMPIC_USE_HDF5)
-endif()
 
 target_link_libraries(GEMPICX
   PUBLIC AMReX::amrex_${AMReX_SPACEDIM}d Kokkos::kokkos

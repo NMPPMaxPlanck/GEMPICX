@@ -46,7 +46,6 @@ if(GEMPIC_USE_MKL)
     add_library(gempic_linalg INTERFACE)
     target_link_libraries(gempic_linalg INTERFACE MKL::MKL)
     set_target_properties(gempic_linalg PROPERTIES FOLDER "GEMPIC")
-    target_compile_definitions(gempic_linalg INTERFACE GEMPIC_USE_MKL=1)
 endif()
 
 # -----------------------------------------------------------------------------
@@ -93,5 +92,4 @@ if(GEMPIC_USE_LAPACK)
       blas
     )
   endif()
-  target_compile_definitions(gempic_linalg INTERFACE GEMPIC_USE_LAPACK=1)
 endif()

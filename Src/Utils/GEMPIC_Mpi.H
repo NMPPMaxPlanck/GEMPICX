@@ -14,6 +14,10 @@
 
 #include "GEMPIC_Parameters.H"
 
+namespace Gempic::Utils
+{
+namespace Impl
+{
 void get_input_with_timeout (int timeoutSeconds)
 {
     std::atomic<bool> inputReceived{false};
@@ -48,8 +52,8 @@ void get_input_with_timeout (int timeoutSeconds)
 
 enum class MpiDebugMode : bool
 {
-    True = true,  // enable mpi debugging mode
-    False = false // disable mpi debugging mode
+    False = false, // disable mpi debugging mode
+    True = true,   // enable mpi debugging mode
 };
 
 template <MpiDebugMode userMpiMode>
@@ -81,14 +85,23 @@ void set_mpi_debugging<MpiDebugMode::False>(int& myrank, int& nMPIranks)
     MPI_Comm_rank(MPI_COMM_WORLD, &myrank);
 #endif
 }
+} // namespace Impl
 
+/**
+ * @brief If the runtime input parameter 'Debugging.mpiDebuggingMode' has been set to 1,
+ *        pauses execution for 30s to let the user attach a debugger to a process.
+ *
+ * @param myrank    filled with the rank number. 0 if MPI is not enabled.
+ * @param nMPIrank  filled with the number of MPI ranks. 1 if MPI is not enabled.
+ */
 void mpi_debugging (int& myrank, int& nMPIranks)
 {
-    int userMpiMode;
+    using namespace Impl;
+    int userMpiMode{0}; // default false
     Gempic::Io::Parameters parameters{};
     Gempic::Io::Parameters params("Debugging");
-    params.get("mpiDebuggingMode", userMpiMode);
-    if (bool(userMpiMode))
+    params.get_or_set("mpiDebuggingMode", userMpiMode);
+    if (static_cast<bool>(userMpiMode))
     {
         set_mpi_debugging<MpiDebugMode::True>(myrank, nMPIranks);
     }
@@ -97,5 +110,5 @@ void mpi_debugging (int& myrank, int& nMPIranks)
         set_mpi_debugging<MpiDebugMode::False>(myrank, nMPIranks);
     }
 }
-
+} // namespace Gempic::Utils
 #endif
