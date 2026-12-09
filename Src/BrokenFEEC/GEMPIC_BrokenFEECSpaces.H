@@ -29,7 +29,14 @@
 
 namespace Gempic::BrokenFEEC
 {
-//! Cylindrical: (x_0, x_1, x_2) = (r, z, phi), with r_min > 0 (the axis is excluded)
+namespace Impl
+{
+class MassMatrices;
+} // namespace Impl
+
+//! Cylindrical: (x_0, x_1, x_2) = (r, z, phi), with r_min > 0 (the axis is excluded); the weight
+//! 1/r of the mass matrices needs r_min >= one cell width (an error in the constructor of the
+//! spaces)
 enum class Coordinates
 {
     Cartesian,
@@ -77,6 +84,7 @@ public:
     explicit BrokenFEECSpaces(SpaceParameters const& parameters);
     BrokenFEECSpaces(BrokenFEECSpaces const&) = delete;
     BrokenFEECSpaces& operator=(BrokenFEECSpaces const&) = delete;
+    ~BrokenFEECSpaces();
 
     SpaceParameters const& parameters () const { return m_parameters; }
     Coordinates coordinates () const { return m_parameters.m_coordinates; }
@@ -95,6 +103,8 @@ public:
     }
     //! The 1D splines of direction @p dir on the reference patch [0, 1]
     SplineComplex1D const& spline (int dir) const { return m_splines[dir]; }
+    //! The 1D mass matrices of the Hodge operator (GEMPIC_BrokenFEECHodge.H)
+    Impl::MassMatrices const& mass_matrices () const { return *m_massMatrices; }
 
     //! One cell per patch
     amrex::BoxArray const& patch_array () const { return m_patchArray; }
@@ -127,6 +137,7 @@ private:
     amrex::BoxArray m_boxArray;
     amrex::DistributionMapping m_distributionMapping;
     std::vector<SplineComplex1D> m_splines;
+    std::unique_ptr<Impl::MassMatrices const> m_massMatrices;
 };
 
 namespace Impl
@@ -154,6 +165,28 @@ constexpr SplineType spline_type (int dofSpace, int fieldDir, int dir)
             // Called in device kernels: GEMPIC_ERROR is host only
             amrex::Abort("BrokenFEEC: dofSpace must be 0, 1, 2 or 3");
             return SplineType::D;
+    }
+}
+
+//! Whether the frame factor eta_c of field direction @p fieldDir of V^l is 1/r in cylindrical
+//! coordinates (else 1): the form value in (r, z, phi) is u_c = F_c / eta_c of the frame value
+//! F_c, with the line element r dphi, the areas r dz dphi, r dr dphi and the volume r dr
+//! dz dphi
+constexpr bool eta_is_inverse_r (int dofSpace, int fieldDir)
+{
+    switch (dofSpace)
+    {
+        case 0:
+            return false;
+        case 1:
+            return fieldDir == 2;
+        case 2:
+            return fieldDir != 2;
+        case 3:
+            return true;
+        default:
+            GEMPIC_ERROR("BrokenFEEC: dofSpace must be 0, 1, 2 or 3");
+            return false;
     }
 }
 } // namespace Impl

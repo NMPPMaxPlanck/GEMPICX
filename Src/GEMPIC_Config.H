@@ -9,6 +9,9 @@
 #include <string>
 #include <variant>
 
+#include <AMReX.H>
+#include <AMReX_REAL.H>
+
 #ifndef M_PI /// M_PI is gnu and needs to be defined explicitly for other compilers
 #define M_PI std::numbers::pi_v<amrex::Real>
 #endif

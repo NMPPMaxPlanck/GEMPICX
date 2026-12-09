@@ -2,6 +2,7 @@
 target_sources(GEMPICX PRIVATE
   GEMPIC_BandedMatrix.cpp
   GEMPIC_BrokenFEECDerivatives.cpp
+  GEMPIC_BrokenFEECHodge.cpp
   GEMPIC_BrokenFEECProjection.cpp
   GEMPIC_BrokenFEECSpaces.cpp
   GEMPIC_BrokenFEECSpline1D.cpp)

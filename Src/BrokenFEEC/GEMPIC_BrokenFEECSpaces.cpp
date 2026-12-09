@@ -7,6 +7,7 @@
 
 #include <AMReX_ParallelContext.H>
 
+#include "GEMPIC_BrokenFEECHodge.H"
 #include "GEMPIC_BrokenFEECSpaces.H"
 
 namespace Gempic::BrokenFEEC
@@ -119,7 +120,10 @@ BrokenFEECSpaces::BrokenFEECSpaces(SpaceParameters const& parameters) : m_parame
     {
         m_splines.emplace_back(n_cells(dir), degree(dir));
     }
+    m_massMatrices = std::make_unique<Impl::MassMatrices const>(*this);
 }
+
+BrokenFEECSpaces::~BrokenFEECSpaces() = default;
 
 amrex::Periodicity BrokenFEECSpaces::periodicity () const
 {
