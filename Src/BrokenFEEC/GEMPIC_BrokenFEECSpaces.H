@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+#include <AMReX.H>
 #include <AMReX_BoxArray.H>
 #include <AMReX_DistributionMapping.H>
 #include <AMReX_IntVect.H>
@@ -147,16 +148,13 @@ constexpr SplineType spline_type (int dofSpace, int fieldDir, int dir)
             return dir == fieldDir ? SplineType::D : SplineType::N;
         case 2:
             return dir == fieldDir ? SplineType::N : SplineType::D;
+        case 3:
+            return SplineType::D;
         default:
+            // Called in device kernels: GEMPIC_ERROR is host only
+            amrex::Abort("BrokenFEEC: dofSpace must be 0, 1, 2 or 3");
             return SplineType::D;
     }
-}
-
-inline void check_layout (amrex::MultiFab const& a, amrex::MultiFab const& b)
-{
-    GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(
-        a.boxArray() == b.boxArray() && a.DistributionMap() == b.DistributionMap(),
-        "BrokenFEEC: the fields have different layouts");
 }
 } // namespace Impl
 
@@ -254,16 +252,29 @@ concept SameLayout =
     BrokenFieldC<A> &&
     (std::same_as<std::remove_cvref_t<B>, std::remove_cvref_t<A>> || MutualDual<A, B>);
 
+namespace Impl
+{
+/* Fields of one spaces object (one discrete complex, e.g. one level) have box i = patch i on the
+ * same rank; with SameLayout also the same BoxArray. Fields of different spaces must not be mixed,
+ * even if their layouts coincide. */
+template <BrokenFieldC A, BrokenFieldC B>
+void check_same_spaces (A const& a, B const& b)
+{
+    GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(&a.spaces() == &b.spaces(),
+                                      "BrokenFEEC: the fields are not fields of the same spaces");
+}
+} // namespace Impl
+
 template <BrokenFieldC A, SameLayout<A> B>
 void copy (A& a, B const& b)
 {
+    Impl::check_same_spaces(a, b);
     int srcComp{0};
     int dstComp{0};
     int numComp{1};
     int numGhost{0};
     for (int fieldDir = 0; fieldDir < A::s_nDirections; ++fieldDir)
     {
-        Impl::check_layout(a.multi_fab(fieldDir), b.multi_fab(fieldDir));
         amrex::MultiFab::Copy(a.multi_fab(fieldDir), b.multi_fab(fieldDir), srcComp, dstComp,
                               numComp, numGhost);
     }
@@ -273,14 +284,14 @@ void copy (A& a, B const& b)
 template <BrokenFieldC R, SameLayout<R> X, SameLayout<R> Y>
 void linear_combination (R& result, amrex::Real a, X const& x, amrex::Real b, Y const& y)
 {
+    Impl::check_same_spaces(result, x);
+    Impl::check_same_spaces(result, y);
     int srcComp{0};
     int dstComp{0};
     int numComp{1};
     int numGhost{0};
     for (int fieldDir = 0; fieldDir < R::s_nDirections; ++fieldDir)
     {
-        Impl::check_layout(result.multi_fab(fieldDir), x.multi_fab(fieldDir));
-        Impl::check_layout(result.multi_fab(fieldDir), y.multi_fab(fieldDir));
         amrex::MultiFab::LinComb(result.multi_fab(fieldDir), a, x.multi_fab(fieldDir), srcComp, b,
                                  y.multi_fab(fieldDir), srcComp, dstComp, numComp, numGhost);
     }
@@ -310,13 +321,13 @@ void operator*=(A& a, amrex::Real factor)
 template <BrokenFieldC A, SameLayout<A> B>
 amrex::Real dot_product (A const& a, B const& b)
 {
+    Impl::check_same_spaces(a, b);
     amrex::Real result{0.0};
     int srcComp{0};
     int numComp{1};
     int numGhost{0};
     for (int fieldDir = 0; fieldDir < A::s_nDirections; ++fieldDir)
     {
-        Impl::check_layout(a.multi_fab(fieldDir), b.multi_fab(fieldDir));
         result += amrex::MultiFab::Dot(a.multi_fab(fieldDir), srcComp, b.multi_fab(fieldDir),
                                        srcComp, numComp, numGhost);
     }
