@@ -92,8 +92,6 @@ public:
         std::string saveFolder = fileNamePathIn.parent_path().string();
         ppRdName.get_or_set("saveFolder", saveFolder);
         std::filesystem::path fileNamePathOut{saveFolder};
-        fileNamePathOut.has_parent_path() ? fileNamePathOut.remove_filename()
-                                          : fileNamePathOut += "/";
 
         if (m_isFirstType)
         {

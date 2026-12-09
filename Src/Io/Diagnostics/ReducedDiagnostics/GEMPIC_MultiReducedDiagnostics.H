@@ -221,9 +221,6 @@ private:
         std::string extension{"txt"};
         ppGempic.get_or_set("extension", extension);
 
-        std::filesystem::path fileName{saveFolder};
-        // user may or may not have provided a '/'
-        fileName.has_parent_path() ? fileName : fileName += "/";
         for (size_t idx{0}; idx < m_rdNames.size(); ++idx)
         {
             Parameters ppRdName("ReducedDiagnostics." + m_rdNames[idx]);
@@ -232,7 +229,7 @@ private:
             ppRdName.get_or_set("computeMissingFields", groupDefaultCompute);
             m_computeMissingFields[idx] = groupDefaultCompute;
 
-            fileName.replace_filename(m_rdNames[idx]);
+            std::filesystem::path fileName{std::filesystem::path{saveFolder} / m_rdNames[idx]};
             fileName.replace_extension(extension);
 
             // read reduced diags types
