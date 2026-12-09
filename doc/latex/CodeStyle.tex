@@ -65,6 +65,7 @@ These conventions only apply to source and header files. Checks that cannot be a
     \item (*) \emph{Do not} put third party \lstinline{using namespace} statements in source (\verb|.cpp|) files
     \item (*) Todo comments should be in the Doxygen style, that is, \lstinline{/**}/\lstinline{/*!}/\lstinline{///}/\lstinline{//!} followed by \lstinline{@todo}/\lstinline{\todo}, \emph{i.e.} \lstinline{/// @todo: Don't forget to do documentation!}
     \item (*) \emph{Do not} use owning raw pointers, \lstinline{new}/\lstinline{delete} or C arrays: use standard containers, \lstinline{std::array} and \lstinline{std::span}. Non-owning pointers from \lstinline{.data()} are only used to capture data in device kernels
+    \item (*) Output arguments, including arguments that are both read and written, come first in a function signature, before the inputs, as in \lstinline{amrex::MultiFab::Copy(dst, src, ...)}
     \item (*) Comments explain what the code does not say: no docstrings that restate the name. Performance claims come with the measurement
     \item Four spaces for indentation (no tabs)
     \item <= 100 characters per line
