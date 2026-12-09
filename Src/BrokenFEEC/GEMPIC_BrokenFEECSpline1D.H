@@ -49,6 +49,18 @@ AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE amrex::Real inverse_small_int (int m)
 #endif
 }
 
+//! Greville point zeta_i = (t_{i+1} + ... + t_{i+p}) / p of degree p (also for a run-time
+//! degree) on N_el cells, with the knots t_k = clamp(k - p, 0, N_el) / N_el of SplineBasis1D
+AMREX_GPU_HOST_DEVICE AMREX_FORCE_INLINE amrex::Real greville (int i, int degree, int nCells)
+{
+    int sum{0};
+    for (int k = 1; k <= degree; ++k)
+    {
+        sum += std::clamp(i + k - degree, 0, nCells);
+    }
+    return static_cast<amrex::Real>(sum) / static_cast<amrex::Real>(degree * nCells);
+}
+
 /**
  * Clamped uniform spline basis on [0,1].
  *
@@ -134,22 +146,10 @@ struct SplineBasis1D
         return k - degree;
     }
 
-    //! Integer p N_el zeta_i = tau_{i+1} + ... + tau_{i+p}
-    AMREX_GPU_HOST_DEVICE int scaled_greville (int i) const
-    {
-        int sum{0};
-        for (int k = 1; k <= degree; ++k)
-        {
-            sum += scaled_knot(i + k);
-        }
-        return sum;
-    }
-
-    //! Greville point zeta_i = (t_{i+1} + ... + t_{i+p}) / p, i < n_N
+    //! Greville point zeta_i, i < n_N
     AMREX_GPU_HOST_DEVICE amrex::Real greville (int i) const
     {
-        return static_cast<amrex::Real>(scaled_greville(i)) /
-               static_cast<amrex::Real>(degree * m_nCells);
+        return BrokenFEEC::greville(i, degree, m_nCells);
     }
 };
 

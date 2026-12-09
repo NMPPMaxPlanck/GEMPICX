@@ -7,20 +7,11 @@
 #include <type_traits>
 
 #include "GEMPIC_BandedMatrix.H"
+#include "GEMPIC_BrokenFEECHelpers.H"
 #include "GEMPIC_Config.H"
 
 namespace Gempic::BrokenFEEC
 {
-namespace
-{
-template <typename T>
-void to_device (amrex::Gpu::DeviceVector<T>& device, std::vector<T> const& host)
-{
-    device.resize(host.size());
-    amrex::Gpu::copy(amrex::Gpu::hostToDevice, host.begin(), host.end(), device.begin());
-}
-} // namespace
-
 BandedMatrix::BandedMatrix(int size, int halfBandwidth) :
     m_size{size},
     m_halfBandwidth{halfBandwidth},
@@ -90,7 +81,7 @@ BandedStorage<View>::BandedStorage(BandedMatrix const& a)
     {
         factorize_lu(m_host, a);
     }
-    to_device(m_device, m_host);
+    Impl::to_device(m_device, m_host);
     m_hostView = View{a.size(), a.half_bandwidth(), m_host};
     m_deviceView = View{a.size(), a.half_bandwidth(), m_device};
 }

@@ -1,6 +1,8 @@
 # BrokenFEEC: broken (patch-wise) spline finite element exterior calculus field solver.
 target_sources(GEMPICX PRIVATE
   GEMPIC_BandedMatrix.cpp
+  GEMPIC_BrokenFEECDerivatives.cpp
+  GEMPIC_BrokenFEECProjection.cpp
   GEMPIC_BrokenFEECSpaces.cpp
   GEMPIC_BrokenFEECSpline1D.cpp)
 
