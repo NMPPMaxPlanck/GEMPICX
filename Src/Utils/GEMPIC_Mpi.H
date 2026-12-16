@@ -92,7 +92,7 @@ void set_mpi_debugging<MpiDebugMode::False>(int& myrank, int& nMPIranks)
  *        pauses execution for 30s to let the user attach a debugger to a process.
  *
  * @param myrank    filled with the rank number. 0 if MPI is not enabled.
- * @param nMPIrank  filled with the number of MPI ranks. 1 if MPI is not enabled.
+ * @param nMPIranks filled with the number of MPI ranks. 1 if MPI is not enabled.
  */
 void mpi_debugging (int& myrank, int& nMPIranks)
 {
