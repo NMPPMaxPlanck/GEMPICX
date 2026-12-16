@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 
 #include "GEMPIC_BrokenFEECSpline1D.H"
 #include "GEMPIC_Config.H"
@@ -172,6 +173,65 @@ BandedMatrix SplineComplex1D::mass_d (MassWeight const& weight) const
     Impl::dispatch_degree(m_degree,
                           [&]<int p>() { mass = assemble_mass<SplineType::D, p>(weight); });
     return mass;
+}
+
+MomentStencil SplineComplex1D::moment_stencil (int momentDegree) const
+{
+    GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(momentDegree >= -1 && momentDegree <= maxFEECSplineDegree,
+                                      "SplineComplex1D: moment degree must be in [-1, " +
+                                          std::to_string(maxFEECSplineDegree) + "]");
+    GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(size_n() >= momentDegree + 3,
+                                      "SplineComplex1D: moment degree r needs N_el + p >= r + 3");
+    if (momentDegree < 0)
+    {
+        return {};
+    }
+    int const nMoments{momentDegree + 1};
+    // moments[i * nMoments + j] = int N_i xi^j dxi for i <= r + 1; Gauss with (p + r) / 2 + 1
+    // points per cell is exact
+    std::vector<amrex::Real> moments((nMoments + 1) * nMoments, 0.0);
+    auto const [nodes, weights] = gauss_legendre(0.0, 1.0, (m_degree + momentDegree) / 2 + 1);
+    Impl::dispatch_degree(
+        m_degree,
+        [&]<int p>()
+        {
+            SplineBasis1D<p> const basis{m_nCells};
+            typename SplineBasis1D<p>::NValues valuesN{};
+            typename SplineBasis1D<p>::DValues valuesD{};
+            // N_0, ..., N_{r+1} live on the cells 0, ..., r + 1
+            for (int cell = 0; cell < std::min(m_nCells, nMoments + 1); ++cell)
+            {
+                for (std::size_t node = 0; node < nodes.size(); ++node)
+                {
+                    amrex::Real const xi{(cell + nodes[node]) / m_nCells};
+                    int const first{basis.evaluate(valuesN, valuesD, xi)};
+                    for (int local = 0; local <= p && first + local <= nMoments; ++local)
+                    {
+                        amrex::Real term{weights[node] / m_nCells * valuesN[local]};
+                        for (int j = 0; j < nMoments; ++j)
+                        {
+                            moments[(first + local) * nMoments + j] += term;
+                            term *= xi;
+                        }
+                    }
+                }
+            }
+        });
+    // sum_k gamma_k int N_k xi^j = int N_0 xi^j for j <= r
+    std::vector<amrex::Real> momentMatrix(nMoments * nMoments);
+    std::vector<amrex::Real> gamma(nMoments);
+    for (int j = 0; j < nMoments; ++j)
+    {
+        gamma[j] = moments[j];
+        for (int k = 1; k <= nMoments; ++k)
+        {
+            momentMatrix[j * nMoments + k - 1] = moments[k * nMoments + j];
+        }
+    }
+    LUdcmpRuntime<amrex::Real>{momentMatrix}.solve_vector(gamma, gamma);
+    MomentStencil result{nMoments};
+    std::ranges::copy(gamma, result.m_gamma.begin());
+    return result;
 }
 
 } // namespace Gempic::BrokenFEEC

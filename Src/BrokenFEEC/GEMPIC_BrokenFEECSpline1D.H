@@ -153,6 +153,13 @@ struct SplineBasis1D
     }
 };
 
+//! The weights gamma_k = m_gamma[k - 1], k = 1, ..., m_length, of SplineComplex1D::moment_stencil
+struct MomentStencil
+{
+    int m_length{0};
+    std::array<amrex::Real, maxFEECSplineDegree + 1> m_gamma{};
+};
+
 /**
  * Mass matrix weight (offset + xi)^power on the reference interval, power in {-1, 0, 1}. On a
  * patch [xLo, xLo + L], x^power = L^power (xLo / L + xi)^power: the caller scales by L^power.
@@ -191,6 +198,14 @@ public:
     BandedMatrix mass_n(MassWeight const& weight = {}) const;
     //! M^D[w]_{ij} = int_0^1 D_i D_j w dxi (half-bandwidth p-1)
     BandedMatrix mass_d(MassWeight const& weight = {}) const;
+
+    /**
+     * gamma_1, ..., gamma_{r+1} with int_0^1 (N_0 - sum_k gamma_k N_k) xi^j dxi = 0 for j <= r =
+     * @p momentDegree; by the symmetry xi -> 1 - xi the same gamma_k give
+     * int_0^1 (N_{n-1} - sum_k gamma_k N_{n-1-k}) xi^j dxi = 0 for the upper end (n = N_el + p).
+     * Length 0 for r = -1. Requires -1 <= r <= maxFEECSplineDegree and N_el + p >= r + 3.
+     */
+    MomentStencil moment_stencil(int momentDegree) const;
 
 private:
     template <int degree>

@@ -33,6 +33,7 @@ SpaceParameters read_space_parameters (Io::Parameters& params)
                                           " is not supported (Cartesian or Cylindrical).");
     result.m_coordinates =
         coordinates == "Cylindrical" ? Coordinates::Cylindrical : Coordinates::Cartesian;
+    params.get_or_set("BrokenFEEC.momentDegree", result.m_momentDegree);
     params.get("ComputationalDomain.domainLo", result.m_domainLo);
     params.get("ComputationalDomain.domainHi", result.m_domainHi);
     std::array<int, AMREX_SPACEDIM> isPeriodic{};
@@ -46,6 +47,9 @@ SpaceParameters read_space_parameters (Io::Parameters& params)
 
 void validate (SpaceParameters const& parameters)
 {
+    GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(
+        parameters.m_momentDegree >= -1 && parameters.m_momentDegree <= maxFEECSplineDegree,
+        "BrokenFEEC.momentDegree must be in [-1, " + std::to_string(maxFEECSplineDegree) + "].");
     for (int dir = 0; dir < AMREX_SPACEDIM; ++dir)
     {
         GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(
@@ -61,6 +65,12 @@ void validate (SpaceParameters const& parameters)
         GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(parameters.m_domainHi[dir] > parameters.m_domainLo[dir],
                                           direction_message("ComputationalDomain.domainHi", dir) +
                                               " must be larger than ComputationalDomain.domainLo.");
+        int const r{parameters.m_momentDegree};
+        GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(
+            parameters.m_nCells[dir] + parameters.m_degree[dir] >= r + 3,
+            "BrokenFEEC.momentDegree = " + std::to_string(r) + " needs " +
+                direction_message("nCells + splineDegree", dir) + " >= " + std::to_string(r + 3) +
+                ".");
     }
     if (parameters.m_coordinates == Coordinates::Cylindrical)
     {
@@ -121,6 +131,10 @@ BrokenFEECSpaces::BrokenFEECSpaces (SpaceParameters const& parameters) : m_param
         m_splines.emplace_back(n_cells(dir), degree(dir));
     }
     m_massMatrices = std::make_unique<Impl::MassMatrices const>(*this);
+    for (int dir = 0; dir < AMREX_SPACEDIM; ++dir)
+    {
+        m_momentStencils[dir] = m_splines[dir].moment_stencil(moment_degree());
+    }
 }
 
 BrokenFEECSpaces::~BrokenFEECSpaces() = default;

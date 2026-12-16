@@ -43,7 +43,8 @@ enum class Coordinates
     Cylindrical
 };
 
-//! nCells is per patch. Non-periodic directions are PEC.
+//! nCells is per patch. Non-periodic directions are PEC. momentDegree r: the conforming projection
+//! preserves the moments of tensor degree <= r per patch (r = -1: plain averaging).
 struct SpaceParameters
 {
     std::array<amrex::Real, AMREX_SPACEDIM> m_domainLo{};
@@ -53,10 +54,12 @@ struct SpaceParameters
     std::array<int, AMREX_SPACEDIM> m_nCells{};
     std::array<int, AMREX_SPACEDIM> m_degree{};
     Coordinates m_coordinates{Coordinates::Cartesian};
+    int m_momentDegree{-1};
 };
 
 //! Input keys (only the first AMREX_SPACEDIM entries are read): BrokenFEEC.nPatches, nCells,
 //! splineDegree; BrokenFEEC.coordinates (Cartesian, the default, or Cylindrical);
+//! BrokenFEEC.momentDegree (default -1);
 //! ComputationalDomain.domainLo, domainHi, isPeriodic. Values are checked by validate().
 SpaceParameters read_space_parameters(Io::Parameters& params);
 
@@ -92,6 +95,7 @@ public:
     int n_patches (int dir) const { return m_parameters.m_nPatches[dir]; }
     int n_cells (int dir) const { return m_parameters.m_nCells[dir]; }
     int degree (int dir) const { return m_parameters.m_degree[dir]; }
+    int moment_degree () const { return m_parameters.m_momentDegree; }
     //! Basis functions per patch in direction @p dir: N_el + p (N) or N_el + p - 1 (D)
     int n_basis (SplineType splineType, int dir) const
     {
@@ -105,6 +109,8 @@ public:
     SplineComplex1D const& spline (int dir) const { return m_splines[dir]; }
     //! The 1D mass matrices of the Hodge operator (GEMPIC_BrokenFEECHodge.H)
     Impl::MassMatrices const& mass_matrices () const { return *m_massMatrices; }
+    //! The moment stencil of direction @p dir for moment_degree() (conforming projections)
+    MomentStencil const& moment_stencil (int dir) const { return m_momentStencils[dir]; }
 
     //! One cell per patch
     amrex::BoxArray const& patch_array () const { return m_patchArray; }
@@ -138,6 +144,7 @@ private:
     amrex::DistributionMapping m_distributionMapping;
     std::vector<SplineComplex1D> m_splines;
     std::unique_ptr<Impl::MassMatrices const> m_massMatrices;
+    std::array<MomentStencil, AMREX_SPACEDIM> m_momentStencils{};
 };
 
 namespace Impl
