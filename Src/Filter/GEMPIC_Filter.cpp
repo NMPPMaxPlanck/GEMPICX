@@ -56,7 +56,7 @@ std::unique_ptr<Filter> make_filter (Gempic::ComputationalDomain const& compDom)
 
 void NoFilter::do_filter (amrex::MultiFab& dstmf, amrex::MultiFab const& srcmf)
 {
-    amrex::MultiFab::Copy(dstmf, srcmf, 0, 0, srcmf.nComp(), 0);
+    amrex::MultiFab::Copy(dstmf, srcmf, /*srccomp=*/0, /*dstcomp=*/0, srcmf.nComp(), /*nghost=*/0);
 }
 
 void NoFilter::do_filter (
@@ -127,12 +127,12 @@ void NoFilter::do_filter (
     do_filter(dst.m_data, src.m_data);
 }
 
-void NoFilter::operator ()(Gempic::DiscreteField& dst, Gempic::DiscreteField& src)
+void NoFilter::operator()(Gempic::DiscreteField& dst, Gempic::DiscreteField& src)
 {
     do_filter(dst.multi_fab(), src.multi_fab());
 }
 
-void NoFilter::operator ()(Gempic::DiscreteVectorField& dst, Gempic::DiscreteVectorField& src)
+void NoFilter::operator()(Gempic::DiscreteVectorField& dst, Gempic::DiscreteVectorField& src)
 {
     for (Direction d : {xDir, yDir, zDir})
     {
@@ -249,7 +249,7 @@ amrex::Gpu::DeviceVector<amrex::Real> compute_bilinear_filter_stencil (unsigned 
 
 } //namespace Impl
 
-BilinearFilter::BilinearFilter(Io::Parameters& params)
+BilinearFilter::BilinearFilter (Io::Parameters& params)
 {
     // Filter parameters
     // If true, a bilinear filter is used to smooth charge and currents
@@ -264,7 +264,7 @@ BilinearFilter::BilinearFilter(Io::Parameters& params)
     }
 }
 
-BilinearFilter::BilinearFilter()
+BilinearFilter::BilinearFilter ()
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::Filter::BilinearFilter::BilinearFilter()");
     Io::Parameters params("Filter.Bilinear", "class BilinearFilter");
@@ -298,7 +298,7 @@ void BilinearFilter::do_filter (amrex::MultiFab& dstmf, amrex::MultiFab const& s
                                      m_stencil[Direction::zDir]));
 }
 
-void BilinearFilter::operator ()(Gempic::DiscreteField& dst, Gempic::DiscreteField& src)
+void BilinearFilter::operator()(Gempic::DiscreteField& dst, Gempic::DiscreteField& src)
 {
     std::array<size_t, AMREX_SPACEDIM> requiredGhostCells{};
     for (Direction dir : {AMREX_D_DECL(Direction::xDir, Direction::yDir, Direction::zDir)})
@@ -309,7 +309,7 @@ void BilinearFilter::operator ()(Gempic::DiscreteField& dst, Gempic::DiscreteFie
     do_filter(dst.multi_fab(), src.multi_fab());
 }
 
-void BilinearFilter::operator ()(Gempic::DiscreteVectorField& dst, Gempic::DiscreteVectorField& src)
+void BilinearFilter::operator()(Gempic::DiscreteVectorField& dst, Gempic::DiscreteVectorField& src)
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Filter::BilinearFilter::operator()(DiscreteVectorField)");

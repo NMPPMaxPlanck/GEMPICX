@@ -34,12 +34,12 @@ private:
     amrex::Real m_cellVolume;
 
 public:
-    PoissonHypreSolver(ComputationalDomain const& compDom,
-                       std::shared_ptr<Gempic::Forms::DeRhamComplex> drc,
-                       amrex::Real relTol = 1.e-10,
-                       amrex::Real absTol = 1.e-12,
-                       amrex::Real accTol = 1.e-9,
-                       int verbose = 0) :
+    PoissonHypreSolver (ComputationalDomain const& compDom,
+                        std::shared_ptr<Gempic::Forms::DeRhamComplex> drc,
+                        amrex::Real relTol = 1.e-10,
+                        amrex::Real absTol = 1.e-12,
+                        amrex::Real accTol = 1.e-9,
+                        int verbose = 0) :
         m_compDom{compDom},
         m_relTol{relTol},
         m_absTol{absTol},

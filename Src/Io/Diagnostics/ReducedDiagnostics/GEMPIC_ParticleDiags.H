@@ -38,10 +38,10 @@ public:
      * @param[in] isLastType is this the last type in the group?
      * @param[in] fileName default file name suggested by MultiReducedDiagnostics
      */
-    Particle(std::string const& rdName,
-             int& indexNum,
-             bool isLastType,
-             std::string const& fileName) :
+    Particle (std::string const& rdName,
+              int& indexNum,
+              bool isLastType,
+              std::string const& fileName) :
         ReducedDiagnostics<vdim, degx, degy, degz, ndata>(rdName, indexNum, isLastType, fileName)
     {
         Kokkos::Profiling::ScopedRegion region("Gempic::Io::Particle::Particle()");
@@ -147,10 +147,10 @@ public:
      * @param[in] isLastType is this the last type in the group?
      * @param[in] fileName default file name suggested by MultiReducedDiagnostics
      */
-    ParticleLinVlasov(std::string const& rdName,
-                      int& indexNum,
-                      bool isLastType,
-                      std::string const& fileName) :
+    ParticleLinVlasov (std::string const& rdName,
+                       int& indexNum,
+                       bool isLastType,
+                       std::string const& fileName) :
         ReducedDiagnostics<vdim, degx, degy, degz, ndata>(rdName, indexNum, isLastType, fileName)
     {
         if (amrex::ParallelDescriptor::IOProcessor())
@@ -252,10 +252,10 @@ public:
      * @param[in] isLastType is this the last type in the group?
      * @param[in] fileName default file name suggested by MultiReducedDiagnostics
      */
-    ParticleRelativistic(std::string const& rdName,
-                         int& indexNum,
-                         bool isLastType,
-                         std::string const& fileName) :
+    ParticleRelativistic (std::string const& rdName,
+                          int& indexNum,
+                          bool isLastType,
+                          std::string const& fileName) :
         ReducedDiagnostics<vdim, degx, degy, degz, ndata>(rdName, indexNum, isLastType, fileName)
     {
         if (amrex::ParallelDescriptor::IOProcessor())
@@ -375,11 +375,11 @@ public:
      * @param[in] isLastType is this the last type in the group?
      * @param[in] fileName default file name suggested by MultiReducedDiagnostics
      */
-    ParticleVariance(std::string const& speciesName,
-                     std::string const& rdName,
-                     int& indexNum,
-                     bool isLastType,
-                     std::string const& fileName) :
+    ParticleVariance (std::string const& speciesName,
+                      std::string const& rdName,
+                      int& indexNum,
+                      bool isLastType,
+                      std::string const& fileName) :
         ReducedDiagnostics<vdim, degx, degy, degz, ndata>(rdName, indexNum, isLastType, fileName),
         m_speciesName{speciesName}
     {

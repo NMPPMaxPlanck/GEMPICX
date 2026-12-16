@@ -874,7 +874,7 @@ amrex::Real max_error_midpoint (amrex::Geometry geom,
     amrex::BoxArray const& ba = funcH.boxArray();
     amrex::DistributionMapping const& dm = funcH.DistributionMap();
     int nghost = funcH.nGrow();
-    amrex::MultiFab values(ba, dm, 1, nghost);
+    amrex::MultiFab values(ba, dm, /*ncomp=*/1, nghost);
 
     for (amrex::MFIter mfi(funcH); mfi.isValid(); ++mfi)
     {
@@ -1309,7 +1309,7 @@ void rawdata_field_to_multifabs (amrex::MultiFab& mfDst,
     if (ncomp < 0) ncomp = srcForm.get_ncomp();
     GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(mfDst.nComp() >= dstComp + ncomp,
                                       "Insufficient space in destination multifab");
-    amrex::Copy(mfDst, srcForm.multi_fab(), 0, dstComp, ncomp, 0);
+    amrex::Copy(mfDst, srcForm.multi_fab(), /*srccomp=*/0, dstComp, ncomp, /*nghost=*/0);
 }
 
 /**
@@ -1327,7 +1327,7 @@ void rawdata_field_to_multifabs (amrex::MultiFab& mfDst,
     if (ncomp < 0) ncomp = srcForm.get_ncomp(idir);
     GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(mfDst.nComp() >= dstComp + ncomp,
                                       "Insufficient space in destination multifab");
-    amrex::Copy(mfDst, srcForm.multi_fab(idir), 0, dstComp, ncomp, 0);
+    amrex::Copy(mfDst, srcForm.multi_fab(idir), /*srccomp=*/0, dstComp, ncomp, /*nghost=*/0);
 }
 
 template <typename SrcFormType>

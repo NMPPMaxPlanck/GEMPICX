@@ -96,7 +96,7 @@ Impl::MassMatrices1D mass_matrices_1d (BrokenFEECSpaces const& spaces,
 
 namespace Impl
 {
-MassMatrices::MassMatrices(BrokenFEECSpaces const& spaces)
+MassMatrices::MassMatrices (BrokenFEECSpaces const& spaces)
 {
     /// @todo With mesh refinement (spaces on part of the patches of a level), build the matrices
     /// only for the patches that occur in patch_array()

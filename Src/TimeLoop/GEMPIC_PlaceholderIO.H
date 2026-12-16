@@ -38,7 +38,7 @@ public:
     virtual int read(std::filesystem::path const) = 0;
     virtual int write(std::filesystem::path const) = 0;
     virtual int write_diagnostics(std::filesystem::path const) = 0;
-    virtual ~RegistryElementBase() {}
+    virtual ~RegistryElementBase () {}
 };
 
 template <typename T>
@@ -62,7 +62,7 @@ private:
     T* const m_dataStructure;
 
 public:
-    RegistryElementImpl(T* const inDs) : m_dataStructure(inDs) {}
+    RegistryElementImpl (T* const inDs) : m_dataStructure(inDs) {}
     int read (std::filesystem::path const fname) final { return m_dataStructure->read(fname); }
     int write (std::filesystem::path const fname) final { return m_dataStructure->write(fname); }
     int write_diagnostics (std::filesystem::path const fname) final
@@ -78,7 +78,7 @@ private:
     T* m_dataStructure;
 
 public:
-    RegistryElementFreeFormImpl(T* inDs) : m_dataStructure(inDs) {}
+    RegistryElementFreeFormImpl (T* inDs) : m_dataStructure(inDs) {}
     int read (std::filesystem::path const fname) final
     {
         return free_form_read(*m_dataStructure, fname);
@@ -100,8 +100,8 @@ private:
     std::vector<std::string> m_name;
 
 public:
-    Registry() {}
-    ~Registry()
+    Registry () {}
+    ~Registry ()
     {
         m_ds.clear();
         m_name.clear();

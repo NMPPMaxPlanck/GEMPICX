@@ -84,7 +84,7 @@ protected:
     std::vector<std::unique_ptr<ParticleSpecies<s_vDim>>> m_particles;
     std::shared_ptr<FDDeRhamComplex> m_deRham;
 
-    EvaluateBFieldTest() : m_infra{Gempic::Test::Utils::get_compdom(0.0, 10.0, 10, 10, 1)}
+    EvaluateBFieldTest () : m_infra{Gempic::Test::Utils::get_compdom(0.0, 10.0, 10, 10, 1)}
     {
         // particle settings
         double charge{1};

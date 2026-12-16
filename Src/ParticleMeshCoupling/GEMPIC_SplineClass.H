@@ -634,8 +634,8 @@ public:
     /**
      * @brief An array of indices
      *
-     * @details At the end of the function initBSplinesAtPositions, firstIndex is the index of the
-     * first field-coefficient corresponding to a non-zero spline at the particle location.
+     * @details At the end of the function init_b_splines_at_positions, firstIndex is the index of
+     * the first field-coefficient corresponding to a non-zero spline at the particle location.
      */
     amrex::GpuArray<int, AMREX_SPACEDIM> m_firstIndexOld;
     // The actually first index of the two primitives

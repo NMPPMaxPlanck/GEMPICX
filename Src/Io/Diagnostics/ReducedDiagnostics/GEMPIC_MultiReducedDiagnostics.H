@@ -67,7 +67,7 @@ public:
         m_multiRds;
 
     /// constructor
-    MultiReducedDiagnostics(std::shared_ptr<Forms::DeRhamComplex> drc, FieldRegistry const& reg)
+    MultiReducedDiagnostics (std::shared_ptr<Forms::DeRhamComplex> drc, FieldRegistry const& reg)
     {
         Kokkos::Profiling::ScopedRegion region("Gempic::Io::MultiReduceDiagnostics()");
         read_params();

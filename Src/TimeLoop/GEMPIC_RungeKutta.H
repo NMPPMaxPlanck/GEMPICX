@@ -827,10 +827,10 @@ public:
      * @param drc deRham complex used only to define the DeRhamFields.
      * @param rKreference selected type for the RK Butcher Tableau.
      */
-    ExplicitRK(std::shared_ptr<FieldsHandler>& solutionInOutSrc,
-               NumericalScheme<FieldsHandler>& numSchemeSrc,
-               std::shared_ptr<DRC>& drc,
-               selectedRK_Tableau const& rKreference) :
+    ExplicitRK (std::shared_ptr<FieldsHandler>& solutionInOutSrc,
+                NumericalScheme<FieldsHandler>& numSchemeSrc,
+                std::shared_ptr<DRC>& drc,
+                selectedRK_Tableau const& rKreference) :
         m_solutionInOut(solutionInOutSrc), m_scheme(numSchemeSrc)
 
     {
@@ -883,8 +883,8 @@ void ExplicitRK<FieldsHandler, userRkTag, DRC>::one_step_solve_dqdt_explicit (am
  */
 template <class FieldsHandler, RungeKuttaTag userRkTag, Forms::DeRhamComplexC DRC>
 void ExplicitRK<FieldsHandler, userRkTag, DRC>::finalize_rk (amrex::Real const dt,
-                                                            std::shared_ptr<FieldsHandler>& dst,
-                                                            RKStagesArray const& srcArray)
+                                                             std::shared_ptr<FieldsHandler>& dst,
+                                                             RKStagesArray const& srcArray)
 {
     Kokkos::Profiling::ScopedRegion region("GEMPIC::RungeKutta::ExplicitRK::finalize_rk()");
     for (int r = 0; r < s_nRKstages; r++)
@@ -902,7 +902,7 @@ void ExplicitRK<FieldsHandler, userRkTag, DRC>::finalize_rk (amrex::Real const d
  */
 template <class FieldsHandler, RungeKuttaTag userRkTag, Forms::DeRhamComplexC DRC>
 void ExplicitRK<FieldsHandler, userRkTag, DRC>::integrate_step (amrex::Real const time,
-                                                               amrex::Real const dt)
+                                                                amrex::Real const dt)
 {
     Kokkos::Profiling::ScopedRegion region("GEMPIC::RungeKutta::ExplicitRK::integrate_step()");
     for (int s = 0; s < s_nRKstages; s++)
@@ -953,10 +953,10 @@ public:
                      std::shared_ptr<FieldsHandler>& dst,
                      RKStagesArray const& srcArray);
 
-    ImexRk(std::shared_ptr<FieldsHandler>& solutionInOutSrc,
-           NumericalScheme<FieldsHandler>& numSchemeSrc,
-           std::shared_ptr<DRC>& drc,
-           selectedRK_Tableau const& rKreference) :
+    ImexRk (std::shared_ptr<FieldsHandler>& solutionInOutSrc,
+            NumericalScheme<FieldsHandler>& numSchemeSrc,
+            std::shared_ptr<DRC>& drc,
+            selectedRK_Tableau const& rKreference) :
         m_solutionInOut(solutionInOutSrc), // initial and final solution handler
         m_scheme(numSchemeSrc)
 
@@ -1034,8 +1034,8 @@ void ImexRk<FieldsHandler, userRkTag, DRC>::one_step_solve_dqdt_semiimplicit (
  */
 template <class FieldsHandler, RungeKuttaTag userRkTag, Forms::DeRhamComplexC DRC>
 void ImexRk<FieldsHandler, userRkTag, DRC>::finalize_rk (amrex::Real const dt,
-                                                        std::shared_ptr<FieldsHandler>& dst,
-                                                        RKStagesArray const& srcArray)
+                                                         std::shared_ptr<FieldsHandler>& dst,
+                                                         RKStagesArray const& srcArray)
 {
     Kokkos::Profiling::ScopedRegion region("GEMPIC::RungeKutta::ImexRk::finalize_rk()");
     for (int r = 0; r < s_nRKstages; r++)
@@ -1053,7 +1053,7 @@ void ImexRk<FieldsHandler, userRkTag, DRC>::finalize_rk (amrex::Real const dt,
  */
 template <class FieldsHandler, RungeKuttaTag userRkTag, Forms::DeRhamComplexC DRC>
 void ImexRk<FieldsHandler, userRkTag, DRC>::integrate_step (amrex::Real const time,
-                                                           amrex::Real const dt)
+                                                            amrex::Real const dt)
 {
     Kokkos::Profiling::ScopedRegion region("GEMPIC::RungeKutta::ImexRk::integrate_step()");
     // use  the multi components to cast the multi-stage vectors

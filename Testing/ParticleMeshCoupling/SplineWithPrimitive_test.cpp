@@ -20,21 +20,21 @@ using ::testing::Mock;
 namespace
 {
 /**
- * @brief Provide mocks for the initBSplinesAtPositions method
+ * @brief Provide mocks for the init_b_splines_at_positions method
  */
 template <int degX, int degY, int degZ>
 class MockSpline : public ParticleMeshCoupling::SplineWithPrimitive<degX, degY, degZ>
 {
 public:
-    MockSpline(amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const position,
-               amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const& plo,
-               amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const& dxInverse) :
+    MockSpline (amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const position,
+                amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const& plo,
+                amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const& dxInverse) :
         ParticleMeshCoupling::SplineWithPrimitive<degX, degY, degZ>(position, plo, dxInverse)
     {
     }
 
     MOCK_METHOD(amrex::Real,
-                initBSplinesAtPositions,
+                init_b_splines_at_positions,
                 ((amrex::Real position), (amrex::Real plo), (amrex::Real dxInverse)));
 };
 
@@ -56,7 +56,7 @@ protected:
     ComputationalDomain m_infra;
     std::vector<std::unique_ptr<ParticleSpecies<s_vDim>>> m_particles;
 
-    SplineWithPrimitiveTest() : m_infra{Gempic::Test::Utils::get_compdom(0.0, 10.0, 20, 20, 1)}
+    SplineWithPrimitiveTest () : m_infra{Gempic::Test::Utils::get_compdom(0.0, 10.0, 20, 20, 1)}
     {
         // Parameters initialized here so that different tests can have different parameters
         Io::Parameters parameters{};
@@ -154,9 +154,10 @@ TEST_F(SplineWithPrimitiveTest, SplineUpdate1DPrimitiveTest)
         MockSpline<s_degX, s_degY, s_degZ> spline(position, m_infra.geometry().ProbLoArray(),
                                                   m_infra.geometry().InvCellSizeArray());
 
-        EXPECT_CALL(spline, initBSplinesAtPositions(1, 1, 1)).WillRepeatedly(::testing::Return(1));
+        EXPECT_CALL(spline, init_b_splines_at_positions(1, 1, 1))
+            .WillRepeatedly(::testing::Return(1));
 
-        amrex::Real result = spline.initBSplinesAtPositions(1, 1, 1);
+        amrex::Real result = spline.init_b_splines_at_positions(1, 1, 1);
         EXPECT_EQ(1., result);
 
         spline.template update_1d_splines<xDir>(1, 1, 1);

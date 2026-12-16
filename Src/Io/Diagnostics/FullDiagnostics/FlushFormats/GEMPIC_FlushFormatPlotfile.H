@@ -36,7 +36,7 @@ template <int vdim, int ndata>
 class FlushFormatPlotfile : public FlushFormat<vdim, ndata>
 {
 public:
-    FlushFormatPlotfile() {}
+    FlushFormatPlotfile () {}
 
     /** Flush fields and particles to plotfile */
     void write_to_file (
@@ -129,13 +129,13 @@ public:
             jobInfoFile << " Input File Parameters\n";
             jobInfoFile << prettyLine;
 
-            amrex::ParmParse::dumpTable(jobInfoFile, true);
+            amrex::ParmParse::dumpTable(jobInfoFile, /*prettyPrint=*/true);
 
             jobInfoFile.close();
         }
     }
 
-    ~FlushFormatPlotfile() override {}
+    ~FlushFormatPlotfile () override {}
 };
 
 #endif // GEMPICX_FLUSHFORMATPLOTFILE_H_

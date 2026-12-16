@@ -15,7 +15,7 @@
 
 namespace Gempic
 {
-FiniteDifferenceDeRhamSpaces::FiniteDifferenceDeRhamSpaces(
+FiniteDifferenceDeRhamSpaces::FiniteDifferenceDeRhamSpaces (
     Io::Parameters& params, GaussLegendreQuadrature const& integrator) :
     m_integrator{integrator}
 {
@@ -30,7 +30,7 @@ FiniteDifferenceDeRhamSpaces::FiniteDifferenceDeRhamSpaces(
     m_distributionMapping = amrex::DistributionMapping{m_boxArray};
 };
 
-FiniteDifferenceDeRhamSpaces::FiniteDifferenceDeRhamSpaces(
+FiniteDifferenceDeRhamSpaces::FiniteDifferenceDeRhamSpaces (
     Io::Parameters& params,
     GaussLegendreQuadrature const integrator,
     DiscreteGrid grid,
@@ -44,7 +44,7 @@ FiniteDifferenceDeRhamSpaces::FiniteDifferenceDeRhamSpaces(
     params.get_or_set("FiniteDifferenceDeRhamComplex.hodgeDegree", s_hodgeDegree);
 }
 
-FiniteDifferenceDeRhamSpaces::DOFCategories const FiniteDifferenceDeRhamSpaces::point_value() const
+FiniteDifferenceDeRhamSpaces::DOFCategories const FiniteDifferenceDeRhamSpaces::point_value () const
 {
     DOFCategories valueType{AMREX_D_DECL(DiscreteField::DOFCategory::PointValue,
                                          DiscreteField::DOFCategory::PointValue,
@@ -52,7 +52,7 @@ FiniteDifferenceDeRhamSpaces::DOFCategories const FiniteDifferenceDeRhamSpaces::
     return valueType;
 };
 FiniteDifferenceDeRhamSpaces::DOFCategories const
-FiniteDifferenceDeRhamSpaces::cell_centered_integral() const
+FiniteDifferenceDeRhamSpaces::cell_centered_integral () const
 {
     DOFCategories valueType{AMREX_D_DECL(DiscreteField::DOFCategory::CenteredLineIntegral,
                                          DiscreteField::DOFCategory::CenteredLineIntegral,
@@ -61,7 +61,7 @@ FiniteDifferenceDeRhamSpaces::cell_centered_integral() const
 };
 
 std::array<FiniteDifferenceDeRhamSpaces::DOFCategories, 3> const
-FiniteDifferenceDeRhamSpaces::edge_centered_integral() const
+FiniteDifferenceDeRhamSpaces::edge_centered_integral () const
 {
     std::array<FiniteDifferenceDeRhamSpaces::DOFCategories, 3> valueType{};
     for (int fieldDir = 0; fieldDir < 3; fieldDir++)
@@ -78,7 +78,7 @@ FiniteDifferenceDeRhamSpaces::edge_centered_integral() const
     return valueType;
 };
 std::array<FiniteDifferenceDeRhamSpaces::DOFCategories, 3> const
-FiniteDifferenceDeRhamSpaces::face_centered_integral() const
+FiniteDifferenceDeRhamSpaces::face_centered_integral () const
 {
     std::array<FiniteDifferenceDeRhamSpaces::DOFCategories, 3> valueType{};
     for (int fieldDir = 0; fieldDir < 3; fieldDir++)
@@ -173,7 +173,7 @@ DualThreeForm FiniteDifferenceDeRhamSpaces::create_dual_three_form (
 };
 
 int FiniteDifferenceDeRhamSpaces::s_hodgeDegree{2};
-int FiniteDifferenceDeRhamSpaces::hodge_degree() { return s_hodgeDegree; };
+int FiniteDifferenceDeRhamSpaces::hodge_degree () { return s_hodgeDegree; };
 
 namespace Impl
 {
@@ -302,7 +302,7 @@ template <size_t n>
 struct StridedArrayView
 {
     StridedArrayView() = delete;
-    constexpr StridedArrayView(amrex::Real& f, size_t const& stride) : m_f{f}, m_stride{stride} {}
+    constexpr StridedArrayView (amrex::Real& f, size_t const& stride) : m_f{f}, m_stride{stride} {}
     amrex::Real& m_f;
     size_t const m_stride;
     static constexpr size_t s_size{n};
@@ -614,11 +614,11 @@ void hodge (DualThreeForm& d, PrimalZeroForm& p)
 namespace Gempic::Forms
 {
 
-FDDeRhamComplex::FDDeRhamComplex(ComputationalDomain const& compDom,
-                                 int const hodgeDegree,
-                                 int const maxSplineDegree,
-                                 HodgeScheme hodgeScheme,
-                                 int nComp) :
+FDDeRhamComplex::FDDeRhamComplex (ComputationalDomain const& compDom,
+                                  int const hodgeDegree,
+                                  int const maxSplineDegree,
+                                  HodgeScheme hodgeScheme,
+                                  int nComp) :
     DeRhamComplex::DeRhamComplex{compDom, hodgeDegree}
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::Forms::FDDeRhamComplex::FDDeRhamComplex()");
@@ -786,12 +786,12 @@ FDDeRhamComplex::FDDeRhamComplex(ComputationalDomain const& compDom,
         m_distriMap, nComp, m_nGhost);
 }
 
-FDDeRhamComplex::~FDDeRhamComplex() {}
+FDDeRhamComplex::~FDDeRhamComplex () {}
 
-amrex::Real FDDeRhamComplex::scaling_eto_d() { return 1 / (m_sOmega * m_sOmega); }
+amrex::Real FDDeRhamComplex::scaling_eto_d () { return 1 / (m_sOmega * m_sOmega); }
 
-amrex::Real FDDeRhamComplex::scaling_dto_e() { return m_sOmega * m_sOmega; }
+amrex::Real FDDeRhamComplex::scaling_dto_e () { return m_sOmega * m_sOmega; }
 
-amrex::Real FDDeRhamComplex::scaling_bto_h() { return m_sV * m_sV / (m_sOmega * m_sOmega); }
+amrex::Real FDDeRhamComplex::scaling_bto_h () { return m_sV * m_sV / (m_sOmega * m_sOmega); }
 
 } //namespace Gempic::Forms

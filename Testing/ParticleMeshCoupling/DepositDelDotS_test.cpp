@@ -53,7 +53,7 @@ public:
     amrex::Array<amrex::ParserExecutor<s_nVar>, 3> m_funcDelDotS;
     amrex::Array<amrex::Parser, 3> m_parserDelDotS;
 
-    DepositDelDotSTest()
+    DepositDelDotSTest ()
     {
         if constexpr (AMREX_SPACEDIM != 1)
         {

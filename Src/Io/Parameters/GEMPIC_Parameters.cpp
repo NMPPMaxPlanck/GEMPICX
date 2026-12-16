@@ -128,7 +128,7 @@ void Parameters::set_print_output (bool printOrNot)
     s_printOutput = printOrNot;
 }
 
-Parameters::Parameters(std::string const& classPrefix, std::string printName) :
+Parameters::Parameters (std::string const& classPrefix, std::string printName) :
     m_classPrefix{classPrefix}
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::Io::Parameters(class)");
@@ -148,7 +148,7 @@ Parameters::Parameters(std::string const& classPrefix, std::string printName) :
     ++s_numParameterInstances;
 }
 
-Parameters::Parameters()
+Parameters::Parameters ()
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::Io::Parameters(main)");
     m_className = "Parameters class";
@@ -185,7 +185,7 @@ Parameters::Parameters()
     ++s_numParameterInstances;
 }
 
-Parameters::~Parameters()
+Parameters::~Parameters ()
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::Io::~Parameters()");
     if (--s_numParameterInstances)
@@ -217,7 +217,7 @@ void Parameters::reset ()
     amrex::ParmParse::Initialize(0, nullptr, nullptr);
 }
 
-void Parameters::hide_class_output() { m_hideOutput = true; }
+void Parameters::hide_class_output () { m_hideOutput = true; }
 
 // Probably just have this in the destructor.
 void Parameters::print_class_parameters ()
@@ -311,7 +311,7 @@ std::string Parameters::has_been_set_by (std::string const& variableName)
     }
 }
 
-std::vector<std::pair<std::string, amrex::Real>> Parameters::get_named_constants()
+std::vector<std::pair<std::string, amrex::Real>> Parameters::get_named_constants ()
 {
     return s_namedConstants;
 }

@@ -37,7 +37,7 @@ protected:
         return particleSpecies0Density;
     };
 
-    ParametersTest()
+    ParametersTest ()
     {
         amrex::ParmParse pp;
 
@@ -101,7 +101,7 @@ TEST_F(ParametersTest, ClassFunctionality)
         pp.remove("outputFile");
 
         // This time we don't want to print
-        Parameters::set_print_output(false);
+        Parameters::set_print_output(/*printOrNot=*/false);
         Parameters params{};
 
         Parameters params2{"Particle"};
@@ -127,7 +127,7 @@ TEST(ParametersErrorTests, NoOutputFile)
     EXPECT_THROW(Parameters{}, std::runtime_error);
     // special circumstances because Parameters was technically not created and
     // therefore not destroyed, so m_printOutput was not reset automatically.
-    Parameters::set_print_output(false);
+    Parameters::set_print_output(/*printOrNot=*/false);
 }
 
 TEST(ParametersErrorTests, NoSuchParameter)

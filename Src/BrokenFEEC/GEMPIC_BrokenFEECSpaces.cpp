@@ -93,12 +93,12 @@ void check_ranks (int nBoxes)
             " MPI processes. Increase BrokenFEEC.nPatches or reduce the number of processes.");
 }
 
-BrokenFEECSpaces::BrokenFEECSpaces(Io::Parameters& params) :
+BrokenFEECSpaces::BrokenFEECSpaces (Io::Parameters& params) :
     BrokenFEECSpaces{read_space_parameters(params)}
 {
 }
 
-BrokenFEECSpaces::BrokenFEECSpaces(SpaceParameters const& parameters) : m_parameters{parameters}
+BrokenFEECSpaces::BrokenFEECSpaces (SpaceParameters const& parameters) : m_parameters{parameters}
 {
     validate(m_parameters);
     m_patchArray =

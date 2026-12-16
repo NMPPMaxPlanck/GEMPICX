@@ -14,7 +14,7 @@
 
 namespace Gempic::Io
 {
-ComputeDiagOutputProcessor::ComputeDiagOutputProcessor(int ncomp, amrex::IntVect crseRatio) :
+ComputeDiagOutputProcessor::ComputeDiagOutputProcessor (int ncomp, amrex::IntVect crseRatio) :
     m_crseRatio(crseRatio), m_ncomp(ncomp)
 {
     Kokkos::Profiling::ScopedRegion region(
@@ -24,7 +24,8 @@ ComputeDiagOutputProcessor::ComputeDiagOutputProcessor(int ncomp, amrex::IntVect
 namespace Impl
 {
 
-RawOutputProcessor::RawOutputProcessor(AnyFieldPtr const& dataSrc, amrex::IntVect const crseRatio) :
+RawOutputProcessor::RawOutputProcessor (AnyFieldPtr const& dataSrc,
+                                        amrex::IntVect const crseRatio) :
     ComputeDiagOutputProcessor(dataSrc.n_comp(), crseRatio), m_dataSrc(&dataSrc)
 {
     Kokkos::Profiling::ScopedRegion region("RawOutputProcessor<drc>::RawOutputProcessor()");
@@ -36,13 +37,13 @@ amrex::BoxArray RawOutputProcessor::get_box_array (amrex::IndexType& t)
     return bx;
 };
 
-void RawOutputProcessor::operator ()(amrex::MultiFab& mfDst, int dstComp) const
+void RawOutputProcessor::operator()(amrex::MultiFab& mfDst, int dstComp) const
 {
     this->m_dataSrc->any_field_to_rawdata_multifabs(mfDst, dstComp);
 }
 
-CellCenterOutputProcessor::CellCenterOutputProcessor(AnyFieldPtr const& dataSrc,
-                                                     amrex::IntVect const crseRatio) :
+CellCenterOutputProcessor::CellCenterOutputProcessor (AnyFieldPtr const& dataSrc,
+                                                      amrex::IntVect const crseRatio) :
     ComputeDiagOutputProcessor(dataSrc.n_comp(), crseRatio), m_dataSrc(&dataSrc)
 {
     Kokkos::Profiling::ScopedRegion region(
@@ -60,7 +61,7 @@ amrex::BoxArray CellCenterOutputProcessor::get_box_array (amrex::IndexType& t)
     return bx;
 };
 
-void CellCenterOutputProcessor::operator ()(amrex::MultiFab& mfDst, int dstComp) const
+void CellCenterOutputProcessor::operator()(amrex::MultiFab& mfDst, int dstComp) const
 {
     Kokkos::Profiling::ScopedRegion region("CellCenterOutputProcessor<drc>::operator()");
     this->m_dataSrc->any_field_to_cellcentered_multifabs(mfDst, dstComp);

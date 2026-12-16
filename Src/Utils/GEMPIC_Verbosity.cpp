@@ -26,7 +26,7 @@ void Verbosity::set_level (int level)
     amrex::Print() << "new level: " << s_verbosityLevel << '\n';
 }
 
-Verbosity::Verbosity(int level) { set_level(level); }
+Verbosity::Verbosity (int level) { set_level(level); }
 
 int Verbosity::level ()
 {

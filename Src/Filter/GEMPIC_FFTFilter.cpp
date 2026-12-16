@@ -10,7 +10,7 @@
 
 namespace Gempic::Filter
 {
-FourierFilter::FourierFilter(Io::Parameters& params, DiscreteGrid const& discreteGrid)
+FourierFilter::FourierFilter (Io::Parameters& params, DiscreteGrid const& discreteGrid)
 {
     amrex::Vector<int> nMin, nMax;
     params.get("Filter.Fourier.nMin", nMin);
@@ -27,7 +27,7 @@ FourierFilter::FourierFilter(Io::Parameters& params, DiscreteGrid const& discret
         amrex::convert(Gempic::Impl::to_amrex_box(discreteGrid), amrex::IntVect::TheCellVector()));
 }
 
-FourierFilter::FourierFilter(Gempic::ComputationalDomain const& compDom)
+FourierFilter::FourierFilter (Gempic::ComputationalDomain const& compDom)
 {
     Io::Parameters params("Filter.Fourier", "class FourierFilter");
     m_periodicity = compDom.geometry().periodicity();
@@ -48,12 +48,12 @@ FourierFilter::FourierFilter(Gempic::ComputationalDomain const& compDom)
     m_r2c = std::make_unique<amrex::FFT::R2C<amrex::Real>>(compDom.box());
 }
 
-void FourierFilter::operator ()(DiscreteField& dst, DiscreteField& src)
+void FourierFilter::operator()(DiscreteField& dst, DiscreteField& src)
 {
     Impl::do_filter(dst.multi_fab(), src.multi_fab(), *this);
 }
 
-void FourierFilter::operator ()(DiscreteVectorField& dst, DiscreteVectorField& src)
+void FourierFilter::operator()(DiscreteVectorField& dst, DiscreteVectorField& src)
 {
     for (auto dir : {Direction::xDir, Direction::yDir, Direction::zDir})
     {
@@ -68,9 +68,9 @@ void do_filter (amrex::MultiFab& dstmf, amrex::MultiFab const& srcmf, FourierFil
     AMREX_ALWAYS_ASSERT(dstmf.nComp() == srcmf.nComp());
 
     amrex::MultiFab tmpsrc{amrex::convert(srcmf.boxArray(), amrex::IntVect::TheCellVector()),
-                           srcmf.DistributionMap(), 1, 0};
+                           srcmf.DistributionMap(), /*ncomp=*/1, /*ngrow=*/0};
     amrex::MultiFab tmpdst{amrex::convert(dstmf.boxArray(), amrex::IntVect::TheCellVector()),
-                           dstmf.DistributionMap(), 1, 0};
+                           dstmf.DistributionMap(), /*ncomp=*/1, /*ngrow=*/0};
     // AMReX FFT requires cell-centered input. The source/destination may not be cell-centered,
     // which on a periodic domain means the high-boundary node is a duplicate of the low-boundary
     // node.
@@ -78,7 +78,7 @@ void do_filter (amrex::MultiFab& dstmf, amrex::MultiFab const& srcmf, FourierFil
     // cell-centered MultiFab. The FFT is applied to the MultiFab with cell-centered data. Finally
     // the data is written to the result array and an OverrideSync is used to (in MPI terms)
     // broadcast the result back to the duplicated nodes.
-    amrex::iMultiFab ownermask{dstmf.boxArray(), dstmf.DistributionMap(), 1, 0};
+    amrex::iMultiFab ownermask{dstmf.boxArray(), dstmf.DistributionMap(), /*ncomp=*/1, /*ngrow=*/0};
     ownermask.setVal(0);
     for (int comp{0}; comp < srcmf.nComp(); comp++)
     {

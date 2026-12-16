@@ -48,7 +48,7 @@ public:
     amrex::Array<amrex::ParserExecutor<s_nVar>, 3> m_funcJ;
     amrex::Array<amrex::Parser, 3> m_parserJ;
 
-    HypreQuasineutralAPoissonTest()
+    HypreQuasineutralAPoissonTest ()
     {
         amrex::Array<std::string, 3> const analyticalAmean = {"0.0", "0.0", "0.0"};
 #if AMREX_SPACEDIM == 2
@@ -126,7 +126,7 @@ public:
                                                              infra.geometry().InvCellSize(yDir),
                                                              infra.geometry().InvCellSize(zDir))};
 
-        return Utils::gempic_norm (A.m_data[xDir], infra, 1) * dxi[yDir] * dxi[zDir] +
+        return Utils::gempic_norm(A.m_data[xDir], infra, 1) * dxi[yDir] * dxi[zDir] +
                Utils::gempic_norm(A.m_data[yDir], infra, 1) * dxi[xDir] * dxi[zDir] +
                Utils::gempic_norm(A.m_data[zDir], infra, 1) * dxi[xDir] * dxi[yDir];
     }

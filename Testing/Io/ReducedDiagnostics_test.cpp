@@ -105,7 +105,7 @@ protected:
     amrex::Real const m_backgroundDensity{-1.0}; // so that \int rho dx = 0
 
     // Setup all the tests in the TestSuite
-    ReducedDiagnosticsTest() : m_infra{Gempic::Test::Utils::get_compdom(0.0, 1.0, 8, 4, 1)}
+    ReducedDiagnosticsTest () : m_infra{Gempic::Test::Utils::get_compdom(0.0, 1.0, 8, 4, 1)}
     {
         reduced_diagnostics_setup(m_parameters, m_infra);
         init_particles(m_particles, m_infra);
@@ -269,7 +269,7 @@ protected:
     Io::Parameters m_parameters{};
     amrex::Real const m_backgroundDensity{-1.0}; // so that \int rho dx = 0
 
-    ReducedDiagnosticsMissingFieldsTest() :
+    ReducedDiagnosticsMissingFieldsTest () :
         m_infra{Gempic::Test::Utils::get_compdom(0.0, 1.0, 8, 4, 1)}
     {
         reduced_diagnostics_setup(m_parameters, m_infra);

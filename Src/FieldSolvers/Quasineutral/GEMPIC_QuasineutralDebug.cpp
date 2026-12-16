@@ -65,7 +65,7 @@ void check_b_related_norms_qn (DeRhamField<Grid::dual, Space::face>& J,
                    << Utils::gempic_norm(divB.m_data, mInfra, 2) << ")";
 
     amrex::Print() << "\nJ_minus_curlH_norm: "
-                   << Utils::gempic_norm (jMinusCurlH.m_data[xDir], mInfra, 1) +
+                   << Utils::gempic_norm(jMinusCurlH.m_data[xDir], mInfra, 1) +
                           Utils::gempic_norm(jMinusCurlH.m_data[yDir], mInfra, 1) +
                           Utils::gempic_norm(jMinusCurlH.m_data[zDir], mInfra, 1)
                    << "\n";

@@ -23,7 +23,7 @@ using namespace Forms;
 class FiniteDifferenceExternalDerivativesTest : public testing::Test
 {
 public:
-    FiniteDifferenceExternalDerivativesTest()
+    FiniteDifferenceExternalDerivativesTest ()
     {
         amrex::Vector<amrex::Real> domainLo{AMREX_D_DECL(0.0, 0.0, 0.0)};
         amrex::Vector<amrex::Real> domainHi{AMREX_D_DECL(1.1, 1.2, 1.3)};
@@ -349,7 +349,7 @@ TEST_F(FiniteDifferenceExternalDerivativesTest, DualDiv)
 class FiniteDifferenceHodgeTest : public testing::TestWithParam<int>
 {
 public:
-    FiniteDifferenceHodgeTest()
+    FiniteDifferenceHodgeTest ()
     {
         amrex::Vector<amrex::Real> domainLo{AMREX_D_DECL(0.0, 0.0, 0.0)};
         amrex::Vector<amrex::Real> domainHi{AMREX_D_DECL(1.1, 1.2, 1.3)};
@@ -552,7 +552,7 @@ protected:
     Io::Parameters m_parameters{};
     ComputationalDomain m_infra;
 
-    FDDeRhamComplexTest() : m_infra{Gempic::Test::Utils::get_default_compdom()}
+    FDDeRhamComplexTest () : m_infra{Gempic::Test::Utils::get_default_compdom()}
     {
         // Not checking particles
         int const nGhostExtra{0};

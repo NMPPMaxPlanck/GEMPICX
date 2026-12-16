@@ -151,7 +151,7 @@ template <BrokenFieldC Field, typename F>
     requires(Field::s_sequence == Sequence::primal) &&
             (Field::s_nDirections == 1 ? ScalarAnalyticalExpressionSpace<F>
                                        : VectorAnalyticalExpressionSpace<F>)
-void project(Field& field, F const& f)
+void project (Field& field, F const& f)
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::BrokenFEEC::project()");
     constexpr int dofSpace{Impl::dof_space(Field::s_sequence, Field::s_form)};

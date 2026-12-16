@@ -27,7 +27,7 @@ protected:
     ComputationalDomain m_infra;
     std::unique_ptr<ParticleSpecies<s_vDim>> m_particles;
 
-    ParticleIteratorTest() : m_infra{Gempic::Test::Utils::get_default_compdom()}
+    ParticleIteratorTest () : m_infra{Gempic::Test::Utils::get_default_compdom()}
     {
         // particles
         m_particles = std::make_unique<ParticleSpecies<s_vDim>>(m_charge, m_mass, m_infra);

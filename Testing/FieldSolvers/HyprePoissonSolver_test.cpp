@@ -41,7 +41,7 @@ public:
     amrex::Parser m_parserRho, m_parserPhi;
     amrex::ParserExecutor<s_nVar> m_funcRho, m_funcPhi;
 
-    HyprePoissonSolverTest()
+    HyprePoissonSolverTest ()
     {
         // Analytical rho and phi such that -Delta phi = rho
 #if AMREX_SPACEDIM == 2

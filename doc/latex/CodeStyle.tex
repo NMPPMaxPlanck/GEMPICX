@@ -74,6 +74,7 @@ These conventions only apply to source and header files. Checks that cannot be a
     \item Overriding virtual functions are declared without the \lstinline{virtual} keyword but with \lstinline{override} or \lstinline{final}
     \item Function or class definitions have the starting \verb|{| brace on a new line
     \item \lstinline{#include}s are surrounded by quotation marks (\verb|"..."|) for GEMPIC headers and angular brackets (\verb|<...>|) otherwise
+    \item Argument comments on all \lstinline{true}/\lstinline{false} arguments and on integer literals passed as component or ghost cell arguments (mostly of AMReX functions), \emph{e.g.} \lstinline{amrex::MultiFab::Copy(dst, src, /*srccomp=*/0, /*dstcomp=*/0, src.nComp(), /*nghost=*/0);}. The patterns for these parameter names are defined in \verb|ARGUMENT_COMMENT_PARAMETERS| in \verb|scripts/sanitize_with_python.py|, and \verb|bugprone-argument-comment| warns when an argument comment does not match the name of the parameter
 \end{itemize}
 
 \subsection{Naming conventions}
@@ -110,10 +111,10 @@ To help enforce the formatting and naming conventions we use two clang extra too
 \verb|clang-tidy| is responsible for semantic style choices: parentheses around macro arguments, no cstyle casting, correct case for variables, functions and classes, etc. It takes minutes to run, with recent versions taking longer.
 
 \begin{warning}
-    Unfortunately, these tools still have some bugs. It is therefore recommended not to run them on their own, but instead run the script \verb|scripts/sanitize_with_python| which speeds up the runtime of \verb|clang-tidy| and attempts to correct mistakes incurred by both tools.
+    It is recommended not to run them on their own, but instead run the script \verb|scripts/sanitize_with_python| which speeds up the runtime of \verb|clang-tidy| and also checks file names and the include style.
     To format and lint your code before committing run:\\
     \verb|python scripts/sanitize_with_python.py|\\
-    The formatting should be done with clang-format and clang-tidy version 14-18.
+    The script requires clang-format and clang-tidy version 21, as used in CI, and stops with an error for other versions. It looks for \verb|clang-tidy-21| and \verb|clang-format-21| (or \verb|clang-tidy| and \verb|clang-format|) on the \verb|PATH|; other locations can be given with \verb|-clang-tidy-binary| and \verb|-clang-format-binary|. Running clang-tidy also requires the Python package PyYAML (\verb|pip install pyyaml| or the \verb|python3-yaml| package of the system).
 \end{warning}
 \begin{tip}
     It's highly recommended to run the sanitize script \emph{after} configuring compilation for 3D on CPU (clang-tidy does not work with the compile commands of a CUDA or HIP build) and \emph{after} staging your changes.

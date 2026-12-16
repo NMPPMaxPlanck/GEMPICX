@@ -16,7 +16,7 @@ template <int vdim, int ndata>
 class FlushFormat
 {
 public:
-    FlushFormat() {}
+    FlushFormat () {}
 
     /** Flush fields and particles to file */
     virtual void write_to_file(
@@ -34,7 +34,7 @@ public:
         int bufferID = 1,
         int numBuffers = 1) const = 0;
 
-    virtual ~FlushFormat() {}
+    virtual ~FlushFormat () {}
 };
 
 #endif // GEMPICX_FLUSHFORMAT_H_

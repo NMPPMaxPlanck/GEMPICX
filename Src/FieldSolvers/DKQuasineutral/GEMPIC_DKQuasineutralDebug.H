@@ -39,8 +39,8 @@ void check_energies_dkqn (
     for (int dir = 0; dir < 3; dir++)
     {
         auto mask = amrex::OwnerMask(B.m_data[dir], mInfra.geometry().periodicity());
-        me += 0.5 * amrex::MultiFab::Dot(*mask, B.m_data[dir], 0, H.m_data[dir], 0,
-                                         B.m_data[dir].nComp(), 0, 0);
+        me += 0.5 * amrex::MultiFab::Dot(*mask, B.m_data[dir], /*xcomp=*/0, H.m_data[dir],
+                                         /*ycomp=*/0, B.m_data[dir].nComp(), /*nghost=*/0, 0);
     }
 
     amrex::Real ke{0.0};

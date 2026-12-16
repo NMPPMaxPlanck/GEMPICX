@@ -89,8 +89,8 @@ void sum_boundary_sync (amrex::MultiFab& thisMF, amrex::Periodicity const& perio
 
     int const ncomp = thisMF.nComp();
 
-    amrex::MultiFab tmpmf(thisMF.boxArray(), thisMF.DistributionMap(), ncomp, 0, amrex::MFInfo(),
-                          thisMF.Factory());
+    amrex::MultiFab tmpmf(thisMF.boxArray(), thisMF.DistributionMap(), ncomp, /*ngrow=*/0,
+                          amrex::MFInfo(), thisMF.Factory());
     tmpmf.setVal(amrex::Real(0.0));
     tmpmf.ParallelCopy(thisMF, period, amrex::FabArrayBase::ADD);
     thisMF.ParallelCopy(tmpmf, period);
@@ -225,7 +225,7 @@ amrex::Real multi_fab_wgt_dot (amrex::MultiFab const& wgt,
         auto const& xma = x.const_arrays();
         auto const& wgtma = wgt.const_arrays();
         sm = amrex::ParReduce(amrex::TypeList<amrex::ReduceOpSum>{}, amrex::TypeList<amrex::Real>{},
-                              x, amrex::IntVect (nghost),
+                              x, amrex::IntVect(nghost),
                               [=] AMREX_GPU_DEVICE(int boxNo, int i, int j,
                                                    int k) noexcept -> amrex::GpuTuple<amrex::Real>
                               {
@@ -243,7 +243,7 @@ amrex::Real multi_fab_wgt_dot (amrex::MultiFab const& wgt,
     else
 #endif
     {
-        for (amrex::MFIter mfi(x, true); mfi.isValid(); ++mfi)
+        for (amrex::MFIter mfi(x, /*do_tiling=*/true); mfi.isValid(); ++mfi)
         {
             amrex::Box const& bx = mfi.tilebox(); //mfi.growntilebox(nghost);
             amrex::Array4<amrex::Real const> const& xfab = x.const_array(mfi);

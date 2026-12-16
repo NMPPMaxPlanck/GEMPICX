@@ -68,12 +68,12 @@ struct ParticleSpeciesIterator
 private:
     // ParticleSpeciesIterator should only be constructed by the ParticleSpecies class
     friend class ParticleSpecies<vDim, nData>;
-    ParticleSpeciesIterator(ParticleSpecies<vDim, nData>& particles, int level)
+    ParticleSpeciesIterator (ParticleSpecies<vDim, nData>& particles, int level)
     {
         m_particleIter = std::make_unique<ParIterType>(particles, level);
     }
 
-    ParticleSpeciesIterator() {}
+    ParticleSpeciesIterator () {}
 };
 } // namespace Impl
 
@@ -100,10 +100,10 @@ public:
     /**
      * Default Constructor.
      */
-    ParticleSpecies() {}
-    ParticleSpecies(amrex::Geometry const& geom,
-                    amrex::DistributionMapping const& distriMap,
-                    amrex::BoxArray const& grid) :
+    ParticleSpecies () {}
+    ParticleSpecies (amrex::Geometry const& geom,
+                     amrex::DistributionMapping const& distriMap,
+                     amrex::BoxArray const& grid) :
         amrex::ParticleContainerPureSoA<AMREX_SPACEDIM + vDim + nData, 0>(geom, distriMap, grid)
     {
         m_compNames.resize(vDim + nData);
@@ -112,10 +112,10 @@ public:
             m_compNames[vDim + nData - 1] = "weight";
         }
     }
-    ParticleSpecies(amrex::Vector<amrex::Geometry> const& geom,
-                    amrex::Vector<amrex::DistributionMapping> const& distriMap,
-                    amrex::Vector<amrex::BoxArray> const& grid,
-                    amrex::Vector<int> refinementRatio) :
+    ParticleSpecies (amrex::Vector<amrex::Geometry> const& geom,
+                     amrex::Vector<amrex::DistributionMapping> const& distriMap,
+                     amrex::Vector<amrex::BoxArray> const& grid,
+                     amrex::Vector<int> refinementRatio) :
         amrex::ParticleContainerPureSoA<AMREX_SPACEDIM + vDim + nData, 0>(
             geom, distriMap, grid, refinementRatio)
     {
@@ -132,24 +132,24 @@ public:
      * \ref init_particles(std::vector<std::shared_ptr<ParticleSpecies<vDim, nData>>>&
        particles, ComputationalDomain infra)
      */
-    ParticleSpecies(amrex::Real charge,
-                    amrex::Real mass,
-                    std::string const& name,
-                    ComputationalDomain const& ifr) :
+    ParticleSpecies (amrex::Real charge,
+                     amrex::Real mass,
+                     std::string const& name,
+                     ComputationalDomain const& ifr) :
         ParticleSpecies(ifr.m_geom, ifr.m_distriMap, ifr.m_grid)
     {
         m_charge = charge;
         m_mass = mass;
         m_name = name;
     }
-    ParticleSpecies(amrex::Real charge, amrex::Real mass, ComputationalDomain const& ifr) :
+    ParticleSpecies (amrex::Real charge, amrex::Real mass, ComputationalDomain const& ifr) :
         ParticleSpecies(ifr.m_geom, ifr.m_distriMap, ifr.m_grid)
     {
         m_charge = charge;
         m_mass = mass;
     }
 
-    ParticleSpecies(int species, ComputationalDomain const& ifr) :
+    ParticleSpecies (int species, ComputationalDomain const& ifr) :
         ParticleSpecies(ifr.m_geom, ifr.m_distriMap, ifr.m_grid)
     {
         std::string specString = "Particle.species" + std::to_string(species);
@@ -159,7 +159,7 @@ public:
         params.get_or_set("name", m_name);
     }
 
-    ParticleSpecies(std::string const& speciesName, ComputationalDomain const& ifr) :
+    ParticleSpecies (std::string const& speciesName, ComputationalDomain const& ifr) :
         ParticleSpecies(ifr.m_geom, ifr.m_distriMap, ifr.m_grid)
     {
         m_name = speciesName;
@@ -171,13 +171,13 @@ public:
     }
 
     // constructors for multi level simulations
-    ParticleSpecies(amrex::Real charge,
-                    amrex::Real mass,
-                    std::string const& name,
-                    amrex::Vector<amrex::Geometry> const& geom,
-                    amrex::Vector<amrex::DistributionMapping> const& dm,
-                    amrex::Vector<amrex::BoxArray> const& ba,
-                    amrex::Vector<int> rr) :
+    ParticleSpecies (amrex::Real charge,
+                     amrex::Real mass,
+                     std::string const& name,
+                     amrex::Vector<amrex::Geometry> const& geom,
+                     amrex::Vector<amrex::DistributionMapping> const& dm,
+                     amrex::Vector<amrex::BoxArray> const& ba,
+                     amrex::Vector<int> rr) :
         ParticleSpecies(geom, dm, ba, rr)
     {
         m_charge = charge;
@@ -185,11 +185,11 @@ public:
         m_name = name;
     }
 
-    ParticleSpecies(std::string const& speciesName,
-                    amrex::Vector<amrex::Geometry> const& geom,
-                    amrex::Vector<amrex::DistributionMapping> const& dm,
-                    amrex::Vector<amrex::BoxArray> const& ba,
-                    amrex::Vector<int> rr) :
+    ParticleSpecies (std::string const& speciesName,
+                     amrex::Vector<amrex::Geometry> const& geom,
+                     amrex::Vector<amrex::DistributionMapping> const& dm,
+                     amrex::Vector<amrex::BoxArray> const& ba,
+                     amrex::Vector<int> rr) :
         ParticleSpecies(geom, dm, ba, rr)
     {
         m_name = speciesName;
@@ -364,7 +364,7 @@ public:
 template <unsigned int vDim, unsigned int nData>
 struct SelectLevel
 {
-    SelectLevel(std::shared_ptr<ParticleSpecies<vDim, nData>> particles, int level) :
+    SelectLevel (std::shared_ptr<ParticleSpecies<vDim, nData>> particles, int level) :
         m_particles{particles}, m_level{level}
     {
         GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(0 <= m_level && m_level <= m_particles->finestLevel(),
@@ -396,7 +396,7 @@ public:
     amrex::Parser get_density_background () { return m_densityBackground; }
     amrex::ParticleReal get_v_thermal_background () { return m_vThermalBackground; }
 
-    ParticleSpeciesLinVlasov(std::string const& speciesName, ComputationalDomain ifr) :
+    ParticleSpeciesLinVlasov (std::string const& speciesName, ComputationalDomain ifr) :
         ParticleSpecies<vDim, nData>(speciesName, ifr)
     {
         std::string specString = "Particle." + speciesName;

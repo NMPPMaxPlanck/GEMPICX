@@ -33,8 +33,8 @@ void check_energies_qn (
     for (int dir = 0; dir < 3; dir++)
     {
         auto mask = amrex::OwnerMask(B.m_data[dir], mInfra.geometry().periodicity());
-        me += 0.5 * amrex::MultiFab::Dot(*mask, B.m_data[dir], 0, H.m_data[dir], 0,
-                                         B.m_data[dir].nComp(), 0, 0);
+        me += 0.5 * amrex::MultiFab::Dot(*mask, B.m_data[dir], /*xcomp=*/0, H.m_data[dir],
+                                         /*ycomp=*/0, B.m_data[dir].nComp(), /*nghost=*/0, 0);
     }
 
     amrex::Real ke{0.0};
@@ -113,13 +113,13 @@ void check_e_related_norms_qn (
     div(divRhs, rhs);
 
     amrex::Print() << "\nlhs_norm: (" << Utils::gempic_norm(lhs.m_data[xDir], mInfra, 1) << ","
-                   << Utils::gempic_norm (lhs.m_data[yDir], mInfra, 1) << ","
-                   << Utils::gempic_norm (lhs.m_data[zDir], mInfra, 1)
+                   << Utils::gempic_norm(lhs.m_data[yDir], mInfra, 1) << ","
+                   << Utils::gempic_norm(lhs.m_data[zDir], mInfra, 1)
                    << "), lhs_div: " << Utils::gempic_norm(divLhs.m_data, mInfra, 1)
                    << ", rhoE_div: " << Utils::gempic_norm(divRhoE.m_data, mInfra, 1)
                    << "\nrhs_norm: (" << Utils::gempic_norm(rhs.m_data[xDir], mInfra, 1) << ","
-                   << Utils::gempic_norm (rhs.m_data[yDir], mInfra, 1) << ","
-                   << Utils::gempic_norm (rhs.m_data[zDir], mInfra, 1)
+                   << Utils::gempic_norm(rhs.m_data[yDir], mInfra, 1) << ","
+                   << Utils::gempic_norm(rhs.m_data[zDir], mInfra, 1)
                    << "), rhs_div: " << Utils::gempic_norm(divRhs.m_data, mInfra, 1);
 
     Gempic::Forms::DeRhamField<Forms::Grid::dual, Forms::Space::cell> rhoError(drc);

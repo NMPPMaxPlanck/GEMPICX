@@ -23,7 +23,7 @@ TEST(BSplineGridCoupling, Unity)
     Utils::OffsetArray<amrex::Real, width> localized{};
     std::array<amrex::Real, width> cardinal{};
     constexpr int idx{5};
-    DiscreteAxis cell{3.0, 6.0, 10, DiscreteAxis::IndexPosition::Cell, true};
+    DiscreteAxis cell{3.0, 6.0, 10, DiscreteAxis::IndexPosition::Cell, /*periodic=*/true};
     LocalizedBSpline<degree> localizedBSplines{};
 
     localized = localizedBSplines(cell.location(idx) - 0.5 * cell.dx(), cell);

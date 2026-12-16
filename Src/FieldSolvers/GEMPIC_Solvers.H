@@ -73,13 +73,13 @@ private:
 public:
     Operation m_operator;
 
-    ConjugateGradient(std::shared_ptr<Forms::DeRhamComplex> drc,
-                      Operation&& matMultOp,
-                      PreconditionOp&& precondOp = nullptr,
-                      SolvableOp&& solvableOp = nullptr,
-                      amrex::Real relTol = 1e-10,
-                      amrex::Real absTol = 1e-12,
-                      int verbose = 0) :
+    ConjugateGradient (std::shared_ptr<Forms::DeRhamComplex> drc,
+                       Operation&& matMultOp,
+                       PreconditionOp&& precondOp = nullptr,
+                       SolvableOp&& solvableOp = nullptr,
+                       amrex::Real relTol = 1e-10,
+                       amrex::Real absTol = 1e-12,
+                       int verbose = 0) :
         ConjugateGradient(Rhs(drc),
                           Rhs(drc),
                           Sol(drc),
@@ -108,16 +108,16 @@ public:
      * @param absTol absolute tolerance
      * @param verbose verbosity level (at least the global GEMPIC verbosity)
      */
-    ConjugateGradient(Rhs residual,
-                      Rhs ap,
-                      Sol p,
-                      Sol z,
-                      Operation&& matMultOp,
-                      PreconditionOp&& precondOp = nullptr,
-                      SolvableOp&& solvableOp = nullptr,
-                      amrex::Real relTol = 1e-10,
-                      amrex::Real absTol = 1e-12,
-                      int verbose = 0) :
+    ConjugateGradient (Rhs residual,
+                       Rhs ap,
+                       Sol p,
+                       Sol z,
+                       Operation&& matMultOp,
+                       PreconditionOp&& precondOp = nullptr,
+                       SolvableOp&& solvableOp = nullptr,
+                       amrex::Real relTol = 1e-10,
+                       amrex::Real absTol = 1e-12,
+                       int verbose = 0) :
         m_precondOp{std::move(precondOp)},
         m_solvableOp{std::move(solvableOp)},
         m_residual(std::move(residual)),
@@ -340,7 +340,7 @@ inline auto make_conjugate_gradient (std::shared_ptr<Forms::DeRhamComplex> drc,
                                      int verbose = 0)
 {
     return ConjugateGradient<Rhs, Sol, Operation, PreconditionOp, SolvableOp>(
-        drc, std::forward<Operation> (matMultOp), std::forward<PreconditionOp>(precondOp),
+        drc, std::forward<Operation>(matMultOp), std::forward<PreconditionOp>(precondOp),
         std::forward<SolvableOp>(solvableOp), relTol, absTol, verbose);
 }
 
@@ -360,7 +360,7 @@ inline auto make_conjugate_gradient_unique_ptr (std::shared_ptr<Forms::DeRhamCom
                                                 int verbose = 0)
 {
     return std::make_unique<ConjugateGradient<Rhs, Sol, Operation, PreconditionOp, SolvableOp>>(
-        drc, std::forward<Operation> (matMultOp), std::forward<PreconditionOp>(precondOp),
+        drc, std::forward<Operation>(matMultOp), std::forward<PreconditionOp>(precondOp),
         std::forward<SolvableOp>(solvableOp), relTol, absTol, verbose);
 }
 } //namespace Gempic::FieldSolvers

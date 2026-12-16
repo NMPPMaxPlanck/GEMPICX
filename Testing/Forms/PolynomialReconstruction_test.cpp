@@ -51,7 +51,7 @@ public:
     amrex::GpuArray<amrex::Real, 2 * s_intDegree - 1> m_xCell;
     amrex::Real m_dx{1.0};
 
-    PolynomialReconstructionTest()
+    PolynomialReconstructionTest ()
     {
         for (int ix = s_1dNodeStencilLo, iloc = 0; ix < s_1dNodeStencilHi + 1; ++ix, ++iloc)
         {
@@ -239,7 +239,7 @@ public:
     amrex::Real m_x0{0.3};
     amrex::Real m_dx{m_xLength / s_points};
 
-    MatchArbitraryOrderReconstructionTest()
+    MatchArbitraryOrderReconstructionTest ()
     {
         amrex::GpuArray<amrex::Real, s_histDegree + 1> zeroes;
         amrex::Real dxFiner{m_xLength / s_pointsFiner};

@@ -52,7 +52,8 @@ struct Concept
 template <typename T>
 struct Model : Concept
 {
-    explicit Model(T* ptr) : m_ptr(ptr), m_ops(Detail::make_field_ops<T>()) // use collapsed builder
+    explicit Model (T* ptr) :
+        m_ptr(ptr), m_ops(Detail::make_field_ops<T>()) // use collapsed builder
     {
     }
 

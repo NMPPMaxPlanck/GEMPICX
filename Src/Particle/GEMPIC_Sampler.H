@@ -155,14 +155,14 @@ struct VelocityInitializerGpu
     size_t m_numGauss;
 
 private:
-    VelocityInitializerGpu(std::array<amrex::Real, vDim>* vMean,
-                           std::array<amrex::Real, vDim>* vDev,
-                           std::array<amrex::ParserExecutor<AMREX_SPACEDIM + 1>, vDim>* funcvMean,
-                           std::array<amrex::ParserExecutor<AMREX_SPACEDIM + 1>, vDim>* funcvDev,
-                           VelocityInitScheme* vMeanScheme,
-                           VelocityInitScheme* vDevScheme,
-                           amrex::Real* velCum,
-                           size_t numGauss) :
+    VelocityInitializerGpu (std::array<amrex::Real, vDim>* vMean,
+                            std::array<amrex::Real, vDim>* vDev,
+                            std::array<amrex::ParserExecutor<AMREX_SPACEDIM + 1>, vDim>* funcvMean,
+                            std::array<amrex::ParserExecutor<AMREX_SPACEDIM + 1>, vDim>* funcvDev,
+                            VelocityInitScheme* vMeanScheme,
+                            VelocityInitScheme* vDevScheme,
+                            amrex::Real* velCum,
+                            size_t numGauss) :
         m_vMeanPtr{vMean},
         m_vDevPtr{vDev},
         m_funcvMeanPtr{funcvMean},
@@ -252,9 +252,9 @@ public:
 
     size_t m_numGauss;
 
-    VelocityInitializer() {}
+    VelocityInitializer () {}
 
-    VelocityInitializer(Gempic::Io::Parameters& params)
+    VelocityInitializer (Gempic::Io::Parameters& params)
     {
         int numGauss{1};
         params.get_or_set("numGaussians", numGauss);
@@ -818,7 +818,7 @@ template <RandomScheme scheme,
           std::size_t vDim,
           std::size_t nData>
 inline void
-ParticleSampler<scheme, region, type, extraRandomVar, vDim, nData>::direct_maxwellian_kernel()
+ParticleSampler<scheme, region, type, extraRandomVar, vDim, nData>::direct_maxwellian_kernel ()
 {
     for (int i = 0; i < AMREX_SPACEDIM; i++)
     {
@@ -836,7 +836,7 @@ template <RandomScheme scheme,
           std::size_t vDim,
           std::size_t nData>
 bool ParticleSampler<scheme, region, type, extraRandomVar, vDim, nData>::
-    rejection_maxwellian_kernel()
+    rejection_maxwellian_kernel ()
 {
     direct_maxwellian_kernel(); // calculate position, Gaussian velocities, and density
     std::array<amrex::Real, vDim> vMean, vDev;
@@ -1210,8 +1210,8 @@ void init_particles (std::vector<std::shared_ptr<ParticleSpecies<vDim, nData>>>&
         if (Gempic::Utils::Verbosity::level() > 1)
         {
             amrex::Print() << "species '" << speciesNames[species] << "' (index "
-                           << std::to_string (species) << ") has "
-                           << std::to_string (particles[species]->TotalNumberOfParticles())
+                           << std::to_string(species) << ") has "
+                           << std::to_string(particles[species]->TotalNumberOfParticles())
                            << " particles\n";
         }
         GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(particles[species]->OK(),

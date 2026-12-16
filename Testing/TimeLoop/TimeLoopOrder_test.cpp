@@ -160,16 +160,16 @@ public:
         for (int comp = 0; comp < 3; ++comp)
         {
             dError += max_error_midpoint<s_hodgeDegree>(infra.m_geom, funcD[comp], D.m_data[comp],
-                                                        infra.geometry().CellSizeArray(), 2, true,
-                                                        comp, nt * dt);
+                                                        infra.geometry().CellSizeArray(), 2,
+                                                        /*dual=*/true, comp, nt * dt);
         }
 
         bError = 0;
         for (int comp = 0; comp < 3; ++comp)
         {
             bError += max_error_midpoint<s_hodgeDegree>(infra.m_geom, funcB[comp], B.m_data[comp],
-                                                        infra.geometry().CellSizeArray(), 2, false,
-                                                        comp, nt * dt);
+                                                        infra.geometry().CellSizeArray(), 2,
+                                                        /*dual=*/false, comp, nt * dt);
         }
     }
 };

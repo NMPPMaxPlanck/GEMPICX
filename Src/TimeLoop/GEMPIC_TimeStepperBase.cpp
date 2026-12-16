@@ -10,7 +10,7 @@
 #include "GEMPIC_PlaceholderIO.H"
 #include "GEMPIC_TimeStepper.H"
 
-TimeStepperBase::TimeStepperBase(std::string const simulationName) :
+TimeStepperBase::TimeStepperBase (std::string const simulationName) :
     m_simulationName(simulationName), m_time(0.0, 0, 0)
 {
     m_diagnosticsInterval = 1;
@@ -126,9 +126,9 @@ int TimeStepperBase::run ()
 }
 
 std::filesystem::path TimeStepperBase::get_path (int64_t const targetIteration,
-                                                std::string const target) const
+                                                 std::string const target) const
 {
-    return std::filesystem::path (std::filesystem::path(m_simulationName) / target /
+    return std::filesystem::path(std::filesystem::path(m_simulationName) / target /
                                  std::to_string(targetIteration));
 }
 

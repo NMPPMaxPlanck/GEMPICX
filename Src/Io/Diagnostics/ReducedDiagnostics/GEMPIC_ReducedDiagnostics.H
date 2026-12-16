@@ -76,10 +76,10 @@ public:
      * @param[in] isLastType is this the last type in the group?
      * @param[in] fileName default file name suggested by MultiReducedDiagnostics
      */
-    ReducedDiagnostics(std::string const& rdName,
-                       int& indexNum,
-                       bool isLastType,
-                       std::string const& fileName) :
+    ReducedDiagnostics (std::string const& rdName,
+                        int& indexNum,
+                        bool isLastType,
+                        std::string const& fileName) :
         m_rdName{rdName}, m_isLastType{isLastType}
     {
         Kokkos::Profiling::ScopedRegion region(

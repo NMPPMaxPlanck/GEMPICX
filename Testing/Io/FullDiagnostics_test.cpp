@@ -86,7 +86,7 @@ protected:
     std::vector<std::shared_ptr<ParticleSpecies<s_vdim>>> m_particles;
 
     // Setup all the tests in the TestSuite
-    FullDiagnosticsTest()
+    FullDiagnosticsTest ()
     {
         // Variables that could come from the input file and are stored by amrex during the whole
         // simulation
@@ -313,7 +313,7 @@ class DumbOutputProcessor : public Gempic::Io::CustomOutputProcessor
 public:
     static inline int s_counter{0};
 
-    DumbOutputProcessor(Gempic::Io::AnyFieldPtr const& dataSrc, amrex::IntVect const crseRatio) :
+    DumbOutputProcessor (Gempic::Io::AnyFieldPtr const& dataSrc, amrex::IntVect const crseRatio) :
         CustomOutputProcessor{dataSrc, crseRatio}
     {
     }

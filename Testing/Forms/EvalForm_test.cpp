@@ -158,7 +158,7 @@ protected:
     amrex::Real const m_tol = 1e-13;
 
     //@todo: These tests should work with the default ComputationDomain, but don't. Why?
-    FDDeRhamComplexEvalFormTest() : m_infra{Gempic::Test::Utils::get_compdom(0.0, 1.0, 10, 10, 0)}
+    FDDeRhamComplexEvalFormTest () : m_infra{Gempic::Test::Utils::get_compdom(0.0, 1.0, 10, 10, 0)}
     {
         // Not checking particles
         int const nGhostExtra{1};

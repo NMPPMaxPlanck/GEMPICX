@@ -124,11 +124,11 @@ private:
         *std::max_element(s_nExBCoeffs.begin(), s_nExBCoeffs.end());
 
 public:
-    DKQuasineutralCalculationE(ComputationalDomain infr,
-                               std::shared_ptr<Forms::FDDeRhamComplex> drc,
-                               amrex::Real relTol = 1.e-12,
-                               amrex::Real accTol = 1.e-9,
-                               int verbose = 0) :
+    DKQuasineutralCalculationE (ComputationalDomain infr,
+                                std::shared_ptr<Forms::FDDeRhamComplex> drc,
+                                amrex::Real relTol = 1.e-12,
+                                amrex::Real accTol = 1.e-9,
+                                int verbose = 0) :
         m_infra{infr}, m_deRham{drc}, m_relTol{relTol}, m_accTol{accTol}
     {
         m_verbose = std::max(verbose, Gempic::Utils::Verbosity::level());

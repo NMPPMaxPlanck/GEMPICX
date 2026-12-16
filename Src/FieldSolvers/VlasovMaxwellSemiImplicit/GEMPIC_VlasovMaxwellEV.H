@@ -116,10 +116,10 @@ private:
            -89.0 / 129600.0}}}};
 
 public:
-    VlasovMaxwellEV(ComputationalDomain infr,
-                    std::shared_ptr<Forms::DeRhamComplex> drc,
-                    amrex::Real tol = 1.e-15,
-                    int verbose = 0) :
+    VlasovMaxwellEV (ComputationalDomain infr,
+                     std::shared_ptr<Forms::DeRhamComplex> drc,
+                     amrex::Real tol = 1.e-15,
+                     int verbose = 0) :
         m_infra{infr}, m_relTol{tol}
     {
         m_verbose = std::max(verbose, Gempic::Utils::Verbosity::level());

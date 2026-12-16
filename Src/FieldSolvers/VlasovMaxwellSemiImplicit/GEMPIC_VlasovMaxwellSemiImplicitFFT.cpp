@@ -15,7 +15,7 @@
 using namespace Gempic::FieldSolvers;
 using namespace Gempic::Forms;
 
-VlasovMaxwellSemiImplicitFFTSolver::VlasovMaxwellSemiImplicitFFTSolver(
+VlasovMaxwellSemiImplicitFFTSolver::VlasovMaxwellSemiImplicitFFTSolver (
     ComputationalDomain const& compDom,
     std::shared_ptr<FDDeRhamComplex> deRham,
     int const hodgeDegree) :
@@ -313,17 +313,20 @@ void VlasovMaxwellSemiImplicitFFTSolver::solve_implicit_step (
 
     amrex::FFT::R2C myFft(dom0);
 
-    amrex::FFT::R2C<amrex::Real>::cMF e1Fft(ba0, m_compDom.m_distriMap, e1.m_data.nComp(), 0);
+    amrex::FFT::R2C<amrex::Real>::cMF e1Fft(ba0, m_compDom.m_distriMap, e1.m_data.nComp(),
+                                            /*ngrow=*/0);
     amrex::FFT::R2C<amrex::Real>::MF e1FftContainer(ba0, m_compDom.m_distriMap, e1.m_data.nComp(),
-                                                    0);
+                                                    /*ngrow=*/0);
 
-    amrex::FFT::R2C<amrex::Real>::cMF e2Fft(ba0, m_compDom.m_distriMap, e2.m_data.nComp(), 0);
+    amrex::FFT::R2C<amrex::Real>::cMF e2Fft(ba0, m_compDom.m_distriMap, e2.m_data.nComp(),
+                                            /*ngrow=*/0);
     amrex::FFT::R2C<amrex::Real>::MF e2FftContainer(ba0, m_compDom.m_distriMap, e2.m_data.nComp(),
-                                                    0);
+                                                    /*ngrow=*/0);
 
-    amrex::FFT::R2C<amrex::Real>::cMF e3Fft(ba0, m_compDom.m_distriMap, e3.m_data.nComp(), 0);
+    amrex::FFT::R2C<amrex::Real>::cMF e3Fft(ba0, m_compDom.m_distriMap, e3.m_data.nComp(),
+                                            /*ngrow=*/0);
     amrex::FFT::R2C<amrex::Real>::MF e3FftContainer(ba0, m_compDom.m_distriMap, e3.m_data.nComp(),
-                                                    0);
+                                                    /*ngrow=*/0);
     // AMReX FFT requires cell-centered input. The source/destination may not be cell-centered,
     // which on a periodic domain means the high-boundary node is a duplicate of the low-boundary
     // node.
@@ -331,9 +334,12 @@ void VlasovMaxwellSemiImplicitFFTSolver::solve_implicit_step (
     // cell-centered MultiFab. The FFT is applied to the MultiFab with cell-centered data. Finally
     // the data is written to the result array and an OverrideSync is used to (in MPI terms)
     // broadcast the result back to the duplicated nodes.
-    amrex::iMultiFab ownermask0{E.m_data[0].boxArray(), E.m_data[0].DistributionMap(), 1, 0};
-    amrex::iMultiFab ownermask1{E.m_data[1].boxArray(), E.m_data[1].DistributionMap(), 1, 0};
-    amrex::iMultiFab ownermask2{E.m_data[2].boxArray(), E.m_data[2].DistributionMap(), 1, 0};
+    amrex::iMultiFab ownermask0{E.m_data[0].boxArray(), E.m_data[0].DistributionMap(), /*ncomp=*/1,
+                                /*ngrow=*/0};
+    amrex::iMultiFab ownermask1{E.m_data[1].boxArray(), E.m_data[1].DistributionMap(), /*ncomp=*/1,
+                                /*ngrow=*/0};
+    amrex::iMultiFab ownermask2{E.m_data[2].boxArray(), E.m_data[2].DistributionMap(), /*ncomp=*/1,
+                                /*ngrow=*/0};
     ownermask0.setVal(0);
     ownermask1.setVal(0);
     ownermask2.setVal(0);
@@ -470,9 +476,9 @@ void VlasovMaxwellSemiImplicitFFTSolver::solve_implicit_step (
 }
 
 void VlasovMaxwellSemiImplicitFFTSolver::setup_rhs (DeRhamField<Grid::dual, Space::face>& rhs,
-                                                   DeRhamField<Grid::primal, Space::edge>& E,
-                                                   DeRhamField<Grid::primal, Space::face>& B,
-                                                   amrex::Real dt)
+                                                    DeRhamField<Grid::primal, Space::edge>& E,
+                                                    DeRhamField<Grid::primal, Space::face>& B,
+                                                    amrex::Real dt)
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::FieldSolvers::VlasovMaxwellSemiImplicitFFTSolver::setup_rhs()");

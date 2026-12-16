@@ -35,15 +35,15 @@ namespace Gempic
 
 #if GEMPIC_USE_HDF5
 
-H5FileHandle::H5FileHandle(std::string filename, Mode mode, MPI_Comm comm) :
+H5FileHandle::H5FileHandle (std::string filename, Mode mode, MPI_Comm comm) :
     m_filename{filename + s_extension}, m_mode{mode}
 {
     open(comm);
 }
 
-H5FileHandle::~H5FileHandle() { close(); }
+H5FileHandle::~H5FileHandle () { close(); }
 
-H5FileHandle::H5FileHandle(H5FileHandle&& other) noexcept :
+H5FileHandle::H5FileHandle (H5FileHandle&& other) noexcept :
     m_filename(std::move(other.m_filename)), m_file(other.m_file)
 {
     other.m_file = -1;
@@ -99,15 +99,15 @@ void H5FileHandle::close () noexcept
     }
 }
 
-H5GroupHandle::H5GroupHandle(hid_t location, std::string groupName, Mode mode) :
+H5GroupHandle::H5GroupHandle (hid_t location, std::string groupName, Mode mode) :
     m_name(std::move(groupName))
 {
     open(location, mode);
 }
 
-H5GroupHandle::~H5GroupHandle() { close(); }
+H5GroupHandle::~H5GroupHandle () { close(); }
 
-H5GroupHandle::H5GroupHandle(H5GroupHandle&& other) noexcept :
+H5GroupHandle::H5GroupHandle (H5GroupHandle&& other) noexcept :
     m_name(std::move(other.m_name)), m_group(other.m_group)
 {
     other.m_group = -1;
@@ -167,16 +167,16 @@ void H5GroupHandle::close () noexcept
     }
 }
 
-H5DataspaceHandle::H5DataspaceHandle(hid_t const&& dataspace) { m_dataspace = dataspace; }
+H5DataspaceHandle::H5DataspaceHandle (hid_t const&& dataspace) { m_dataspace = dataspace; }
 
-H5DataspaceHandle::H5DataspaceHandle(H5DataspaceHandle::Scalar)
+H5DataspaceHandle::H5DataspaceHandle (H5DataspaceHandle::Scalar)
 {
     open(H5DataspaceHandle::Scalar{});
 }
 
-H5DataspaceHandle::H5DataspaceHandle(std::vector<hsize_t> const& dims) { open(dims); }
+H5DataspaceHandle::H5DataspaceHandle (std::vector<hsize_t> const& dims) { open(dims); }
 
-H5DataspaceHandle::H5DataspaceHandle(DiscreteGrid const& grid)
+H5DataspaceHandle::H5DataspaceHandle (DiscreteGrid const& grid)
 {
     std::vector<hsize_t> dims{GEMPIC_D_PAD_ONE(static_cast<hsize_t>(grid.size(Direction::xDir)),
                                                static_cast<hsize_t>(grid.size(Direction::yDir)),
@@ -188,9 +188,9 @@ H5DataspaceHandle::H5DataspaceHandle(DiscreteGrid const& grid)
     *this = H5DataspaceHandle{dims};
 }
 
-H5DataspaceHandle::~H5DataspaceHandle() { close(); }
+H5DataspaceHandle::~H5DataspaceHandle () { close(); }
 
-H5DataspaceHandle::H5DataspaceHandle(H5DataspaceHandle&& other) noexcept :
+H5DataspaceHandle::H5DataspaceHandle (H5DataspaceHandle&& other) noexcept :
     m_dataspace(other.m_dataspace)
 {
     other.m_dataspace = -1;
@@ -226,16 +226,16 @@ void H5DataspaceHandle::close () noexcept
     }
 }
 
-H5DatasetHandle::H5DatasetHandle(
+H5DatasetHandle::H5DatasetHandle (
     hid_t location, std::string name, Mode mode, hid_t datatype, hid_t dataspace)
 
 {
     open(location, name, mode, datatype, dataspace);
 }
 
-H5DatasetHandle::~H5DatasetHandle() { close(); }
+H5DatasetHandle::~H5DatasetHandle () { close(); }
 
-H5DatasetHandle::H5DatasetHandle(H5DatasetHandle&& other) noexcept : m_dataset(other.m_dataset)
+H5DatasetHandle::H5DatasetHandle (H5DatasetHandle&& other) noexcept : m_dataset(other.m_dataset)
 {
     other.m_dataset = -1;
 }
@@ -294,16 +294,16 @@ void H5DatasetHandle::close () noexcept
     }
 }
 
-H5AttributeHandle::H5AttributeHandle(
+H5AttributeHandle::H5AttributeHandle (
     hid_t location, std::string name, Mode mode, hid_t datatype, hid_t dataspace) :
     m_name(std::move(name))
 {
     open(location, m_name, mode, datatype, dataspace);
 }
 
-H5AttributeHandle::~H5AttributeHandle() { close(); }
+H5AttributeHandle::~H5AttributeHandle () { close(); }
 
-H5AttributeHandle::H5AttributeHandle(H5AttributeHandle&& other) noexcept :
+H5AttributeHandle::H5AttributeHandle (H5AttributeHandle&& other) noexcept :
     m_name(std::move(other.m_name)), m_attribute(other.m_attribute)
 {
     other.m_attribute = -1;

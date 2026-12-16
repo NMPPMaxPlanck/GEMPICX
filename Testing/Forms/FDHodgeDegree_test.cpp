@@ -120,9 +120,9 @@ void hodge_one_two_error (double& e1, double& e2, int const n, int maxSplineDegr
     for (int comp = 0; comp < 3; ++comp)
     {
         e1 += max_error_midpoint<hodgeDegree>(infra.m_geom, funcP[comp], primalForm.m_data[comp],
-                                              dr, form, false, comp);
+                                              dr, form, /*dual=*/false, comp);
         e2 += max_error_midpoint<hodgeDegree>(infra.m_geom, funcP[comp], dualForm.m_data[comp], dr,
-                                              form, true, comp);
+                                              form, /*dual=*/true, comp);
     }
 }
 
@@ -178,8 +178,10 @@ void hodge_zero_three_error (double& e1, double& e2, int const n, int maxSplineD
 
     auto dr{infra.cell_size_array()};
     auto form{static_cast<int>(space)};
-    e1 = max_error_midpoint<hodgeDegree>(infra.m_geom, funcP, primalForm.m_data, dr, form, false);
-    e2 = max_error_midpoint<hodgeDegree>(infra.m_geom, funcP, dualForm.m_data, dr, form, true);
+    e1 = max_error_midpoint<hodgeDegree>(infra.m_geom, funcP, primalForm.m_data, dr, form,
+                                         /*dual=*/false);
+    e2 = max_error_midpoint<hodgeDegree>(infra.m_geom, funcP, dualForm.m_data, dr, form,
+                                         /*dual=*/true);
 }
 
 /**

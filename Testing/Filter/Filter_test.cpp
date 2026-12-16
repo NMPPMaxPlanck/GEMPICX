@@ -24,7 +24,7 @@ public:
     Io::Parameters m_parameters{};
     static constexpr int s_nCell{30};
 
-    NoFilterTest()
+    NoFilterTest ()
     {
         amrex::Vector<amrex::Real> domainLo{AMREX_D_DECL(0.0, 0.0, 0.0)};
         amrex::Vector<amrex::Real> domainHi{AMREX_D_DECL(1.0, 2.0, 3.0)};
@@ -104,7 +104,7 @@ public:
     Io::Parameters m_parameters{};
     static constexpr int s_nCell{30};
 
-    BilinearFilterTest()
+    BilinearFilterTest ()
     {
         amrex::Vector<amrex::Real> domainLo{AMREX_D_DECL(0.0, 0.0, 0.0)};
         amrex::Vector<amrex::Real> domainHi{AMREX_D_DECL(1.0, 2.0, 3.0)};
@@ -225,7 +225,7 @@ public:
     Io::Parameters m_parameters{};
     static constexpr int s_nCell{30};
 
-    FourierFilterTest()
+    FourierFilterTest ()
     {
         amrex::Vector<amrex::Real> domainLo{AMREX_D_DECL(0.0, 0.0, 0.0)};
         amrex::Vector<amrex::Real> domainHi{AMREX_D_DECL(1.0, 2.0, 3.0)};

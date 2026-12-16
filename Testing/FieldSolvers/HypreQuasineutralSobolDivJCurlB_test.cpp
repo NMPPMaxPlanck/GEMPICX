@@ -54,7 +54,7 @@ public:
 
     static int const s_nVar = AMREX_SPACEDIM + 1; // x, y, z, t
 
-    HypreQuasineutralSobolDivJCurlBTest()
+    HypreQuasineutralSobolDivJCurlBTest ()
     {
         Gempic::Io::Parameters parameters;
 

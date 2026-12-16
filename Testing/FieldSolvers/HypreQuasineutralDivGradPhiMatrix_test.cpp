@@ -53,7 +53,7 @@ public:
     amrex::Parser m_parserPhi;
     amrex::ParserExecutor<s_nVar> m_funcPhi;
 
-    HypreQuasineutralDivGradPhiMatrixTest()
+    HypreQuasineutralDivGradPhiMatrixTest ()
     {
 #if AMREX_SPACEDIM == 2
         /*/ SINGLE SPECIES

@@ -59,21 +59,21 @@ void get_d_from_e_drift_kinetic (DeRhamField<Grid::dual, Space::face>& D,
     Kokkos::Profiling::ScopedRegion scope("Gempic::Forms::getDfromE_DriftKinetic()");
     // Compute the dielectric tensor to convert electric field E to D.
     // This tensor is used only once during the calculation of the initial D.
-    DeRhamField<Grid::dual, Space::face> tensor(deRham, 3);
+    DeRhamField<Grid::dual, Space::face> tensor(deRham, /*nVar=*/3);
     amrex::GpuArray<amrex::Real, 3> val;
 
     // initialize tensor
-    for (amrex::MFIter mfi(tensor.m_data[xDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(tensor.m_data[xDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         val = {1 + 1 / vAlfven / vAlfven, 0, 0};
         initialize_tensor(mfi, tensor.m_data[xDir], val);
     }
-    for (amrex::MFIter mfi(tensor.m_data[yDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(tensor.m_data[yDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         val = {0, 1 + 1 / vAlfven / vAlfven, 0};
         initialize_tensor(mfi, tensor.m_data[yDir], val);
     }
-    for (amrex::MFIter mfi(tensor.m_data[zDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(tensor.m_data[zDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         val = {0, 0, 1};
         initialize_tensor(mfi, tensor.m_data[zDir], val);
@@ -186,7 +186,7 @@ int main (int argc, char* argv[])
         auto phi = Gempic::Io::registered_form<DeRhamField<Grid::primal, Space::node>>(
             fieldRegistry, "phi", deRham);
         // tensor including polarization for DK
-        DeRhamField<Grid::primal, Space::edge> tensor(deRham, 3);
+        DeRhamField<Grid::primal, Space::edge> tensor(deRham, /*nVar=*/3);
 
         amrex::Real vAlfven;
 
@@ -228,17 +228,20 @@ int main (int argc, char* argv[])
                 amrex::GpuArray<amrex::Real, 3> val;
 
                 // initialize tensor
-                for (amrex::MFIter mfi(tensor.m_data[xDir], true); mfi.isValid(); ++mfi)
+                for (amrex::MFIter mfi(tensor.m_data[xDir], /*do_tiling=*/true); mfi.isValid();
+                     ++mfi)
                 {
                     val = {vAlfven * vAlfven / (1 + vAlfven * vAlfven), 0, 0};
                     initialize_tensor(mfi, tensor.m_data[xDir], val);
                 }
-                for (amrex::MFIter mfi(tensor.m_data[yDir], true); mfi.isValid(); ++mfi)
+                for (amrex::MFIter mfi(tensor.m_data[yDir], /*do_tiling=*/true); mfi.isValid();
+                     ++mfi)
                 {
                     val = {0, vAlfven * vAlfven / (1 + vAlfven * vAlfven), 0};
                     initialize_tensor(mfi, tensor.m_data[yDir], val);
                 }
-                for (amrex::MFIter mfi(tensor.m_data[zDir], true); mfi.isValid(); ++mfi)
+                for (amrex::MFIter mfi(tensor.m_data[zDir], /*do_tiling=*/true); mfi.isValid();
+                     ++mfi)
                 {
                     val = {0, 0, 1};
                     initialize_tensor(mfi, tensor.m_data[zDir], val);

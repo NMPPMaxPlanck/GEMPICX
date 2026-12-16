@@ -50,7 +50,7 @@ public:
     amrex::Array<amrex::ParserExecutor<s_nVar>, 3> m_funcCurlJ;
     amrex::Array<amrex::Parser, 3> m_parserCurlJ;
 
-    DepositCurlJ_Edge_Test()
+    DepositCurlJ_Edge_Test ()
     {
         if constexpr (AMREX_SPACEDIM != 1)
         {

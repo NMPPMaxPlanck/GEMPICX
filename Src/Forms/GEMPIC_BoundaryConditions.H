@@ -133,7 +133,7 @@ struct BoundaryCondition
     Grid m_grid;
 
     BoundaryCondition() = default;
-    BoundaryCondition(amrex::IndexType idxType, int extrapDegree, Grid grid) :
+    BoundaryCondition (amrex::IndexType idxType, int extrapDegree, Grid grid) :
         m_idxType(idxType), m_extrapDegree(extrapDegree), m_grid{grid}
     {
         // Select polynomial extrapolation stencil, available for up to 3 ghost cells

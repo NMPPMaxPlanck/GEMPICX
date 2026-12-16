@@ -36,10 +36,10 @@ template <int vdim, int ndata>
 class FullDiagnostics
 {
 public:
-    FullDiagnostics(int diagIndex,
-                    std::string name,
-                    int saveInterval = 100,
-                    std::string saveFolder = "FullDiagnostics") :
+    FullDiagnostics (int diagIndex,
+                     std::string name,
+                     int saveInterval = 100,
+                     std::string saveFolder = "FullDiagnostics") :
         m_diagName{std::move(name)},
         m_diagIndex{diagIndex},
         m_saveInterval{saveInterval},
@@ -67,7 +67,7 @@ public:
             {
                 if (m_mfOutputs.size() > 1)
                 {
-                    m_allFieldOutputProcessors[i]->operator()(*(m_mfOutputs[i]), 0);
+                    m_allFieldOutputProcessors[i]->operator()(*(m_mfOutputs[i]), /*dcomp=*/0);
                 }
                 else
                 {

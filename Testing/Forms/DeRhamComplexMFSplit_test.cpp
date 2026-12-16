@@ -37,7 +37,7 @@ protected:
     Io::Parameters m_parameters{};
     ComputationalDomain m_compDom;
 
-    FDDeRhamComplexMFSplitTest() : m_compDom{Gempic::Test::Utils::get_default_compdom()}
+    FDDeRhamComplexMFSplitTest () : m_compDom{Gempic::Test::Utils::get_default_compdom()}
     {
         // Not checking particles
         int const nGhostExtra{0};

@@ -174,9 +174,9 @@ void maxwellstrang_error (double& bError, double& dError, int const n)
     for (int comp = 0; comp < 3; ++comp)
     {
         dError += max_error_midpoint<hodgeDegree>(infra.m_geom, funcD[comp], D.m_data[comp], dr, 2,
-                                                  true, comp, nt * dt);
+                                                  /*dual=*/true, comp, nt * dt);
         bError += max_error_midpoint<hodgeDegree>(infra.m_geom, funcB[comp], B.m_data[comp], dr, 2,
-                                                  false, comp, nt * dt);
+                                                  /*dual=*/false, comp, nt * dt);
     }
 }
 

@@ -272,8 +272,8 @@ inline void copy (OneTwoFormOut& fieldOut, OneTwoFormIn const& fieldIn)
     auto nGhost = fieldIn.m_deRham->get_n_ghost();
     for (int comp = 0; comp < 3; ++comp)
     {
-        amrex::Copy(fieldOut.m_data[comp], fieldIn.m_data[comp], 0, 0, fieldIn.m_data[comp].nComp(),
-                    nGhost);
+        amrex::Copy(fieldOut.m_data[comp], fieldIn.m_data[comp], /*srccomp=*/0, /*dstcomp=*/0,
+                    fieldIn.m_data[comp].nComp(), nGhost);
     }
 }
 
@@ -282,7 +282,8 @@ inline void copy (ZeroThreeFormOut& fieldOut, ZeroThreeFormIn const& fieldIn)
 {
     Kokkos::Profiling::ScopedRegion region("DeRhamField<isZeroOrThreeForm>::copy");
     auto nGhost = fieldIn.m_deRham->get_n_ghost();
-    amrex::Copy(fieldOut.m_data, fieldIn.m_data, 0, 0, fieldIn.m_data.nComp(), nGhost);
+    amrex::Copy(fieldOut.m_data, fieldIn.m_data, /*srccomp=*/0, /*dstcomp=*/0,
+                fieldIn.m_data.nComp(), nGhost);
 }
 
 /**
@@ -303,8 +304,8 @@ inline void linear_combination (ZeroThreeForm1& result,
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::Forms::linearCombination()");
     auto nGhost = result.m_deRham->get_n_ghost();
-    amrex::LinComb(result.m_data, a, field1.m_data, 0, b, field2.m_data, 0, 0,
-                   field1.m_data.nComp(), nGhost);
+    amrex::LinComb(result.m_data, a, field1.m_data, /*acomp=*/0, b, field2.m_data, /*bcomp=*/0,
+                   /*dcomp=*/0, field1.m_data.nComp(), nGhost);
 }
 
 /**
@@ -327,8 +328,9 @@ inline void linear_combination (OneTwoForm1& result,
     auto nGhost = result.m_deRham->get_n_ghost();
     for (int comp = 0; comp < 3; ++comp)
     {
-        amrex::LinComb(result.m_data[comp], a, field1.m_data[comp], 0, b, field2.m_data[comp], 0, 0,
-                       field1.m_data[comp].nComp(), nGhost);
+        amrex::LinComb(result.m_data[comp], a, field1.m_data[comp], /*acomp=*/0, b,
+                       field2.m_data[comp], /*bcomp=*/0, /*dcomp=*/0, field1.m_data[comp].nComp(),
+                       nGhost);
     }
 }
 
@@ -345,7 +347,8 @@ inline void multiply_and_add (ZeroThreeForm1& field1, amrex::Real a, ZeroThreeFo
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::Forms::multiply_and_add()");
     auto nGhost = field1.m_deRham->get_n_ghost();
-    mult_and_add(field1.m_data, a, field2.m_data, 0, 0, field2.m_data.nComp(), nGhost);
+    mult_and_add(field1.m_data, a, field2.m_data, /*srccomp=*/0, /*dstcomp=*/0,
+                 field2.m_data.nComp(), nGhost);
 }
 
 /**
@@ -362,8 +365,8 @@ inline void multiply_and_add (OneTwoForm1& field1, amrex::Real a, OneTwoForm2 co
     auto nGhost = field1.m_deRham->get_n_ghost();
     for (int comp = 0; comp < 3; ++comp)
     {
-        mult_and_add(field1.m_data[comp], a, field2.m_data[comp], 0, 0, field2.m_data[comp].nComp(),
-                     nGhost);
+        mult_and_add(field1.m_data[comp], a, field2.m_data[comp], /*srccomp=*/0, /*dstcomp=*/0,
+                     field2.m_data[comp].nComp(), nGhost);
     }
 }
 
@@ -388,8 +391,9 @@ inline amrex::Real dot_product (OneTwoForm1 const& field1, OneTwoForm2 const& fi
     for (int comp = 0; comp < 3; ++comp) // Loop over each component.
     {
         auto mask = amrex::OwnerMask(field1.m_data[comp], field1.m_deRham->get_periodicity());
-        dotProd += amrex::MultiFab::Dot(*mask, field1.m_data[comp], 0, field2.m_data[comp], 0,
-                                        field1.m_data[comp].nComp(), 0, skipMpiCommTrue);
+        dotProd += amrex::MultiFab::Dot(*mask, field1.m_data[comp], /*xcomp=*/0,
+                                        field2.m_data[comp], /*ycomp=*/0,
+                                        field1.m_data[comp].nComp(), /*nghost=*/0, skipMpiCommTrue);
     }
     amrex::ParallelAllReduce::Sum(dotProd, amrex::ParallelContext::CommunicatorSub());
     return dotProd; // Return the computed dot product.
@@ -409,8 +413,8 @@ template <ZeroThreeFormC ZeroThreeForm1, ZeroThreeFormC ZeroThreeForm2>
 inline amrex::Real dot_product (ZeroThreeForm1 const& field1, ZeroThreeForm2 const& field2)
 {
     auto mask = amrex::OwnerMask(field1.m_data, field1.m_deRham->get_periodicity());
-    amrex::Real dotProd =
-        amrex::MultiFab::Dot(*mask, field1.m_data, 0, field2.m_data, 0, field1.m_data.nComp(), 0);
+    amrex::Real dotProd = amrex::MultiFab::Dot(*mask, field1.m_data, /*xcomp=*/0, field2.m_data,
+                                               /*ycomp=*/0, field1.m_data.nComp(), /*nghost=*/0);
     return dotProd;
 }
 
@@ -2302,7 +2306,7 @@ void hodge_degree_selector (DstFormType& dstForm, SrcFormType& srcForm, amrex::R
  */
 template <typename DstFormType, typename SrcFormType>
     requires MutualDual<SrcFormType, DstFormType> && (!HasHodgeScheme<field_to_drc_t<SrcFormType>>)
-void hodge(DstFormType& dstForm, SrcFormType const& srcForm, amrex::Real weight = 1.)
+void hodge (DstFormType& dstForm, SrcFormType const& srcForm, amrex::Real weight = 1.)
 {
     Kokkos::Profiling::ScopedRegion region("hodge()");
     AMREX_ASSERT(dstForm.m_deRham->get_hodge_scheme() == srcForm.m_deRham->get_hodge_scheme());
@@ -2354,7 +2358,7 @@ inline void hodge_dk (DstFormType& formOut,
 
     // Update x component assume corresponding multifab has only 1 component
     // y and z components need to be averaged to midpoint of x edge
-    for (amrex::MFIter mfi(formOut.m_data[xDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(formOut.m_data[xDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.tilebox();
         amrex::Array4<amrex::Real> const& formx = (tempFormOut.m_data[xDir])[mfi].array();
@@ -2377,7 +2381,7 @@ inline void hodge_dk (DstFormType& formOut,
     }
     // Update y component assume corresponding multifab has only 1 component
     // x and z components need to be averaged to midpoint of y edge
-    for (amrex::MFIter mfi(formOut.m_data[yDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(formOut.m_data[yDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.tilebox();
         amrex::Array4<amrex::Real> const& formx = tempFormOut.m_data[xDir][mfi].array();
@@ -2400,7 +2404,7 @@ inline void hodge_dk (DstFormType& formOut,
     }
     // Update z component assume corresponding multifab has only 1 component
     // x and y components need to be averaged to midpoint of z edge
-    for (amrex::MFIter mfi(formOut.m_data[zDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(formOut.m_data[zDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.tilebox();
         amrex::Array4<amrex::Real> const& formx = (tempFormOut.m_data[xDir])[mfi].array();

@@ -21,16 +21,16 @@ namespace Gempic
 DiscreteTime::DiscreteTime(amrex::Real dt, size_t finalStep, size_t initialStep) :
     m_dt{dt}, m_initialStep{initialStep}, m_currentStep{initialStep}, m_finalStep{finalStep} {};
 
-amrex::Real const& DiscreteTime::dt() const { return m_dt; }
-amrex::Real DiscreteTime::t() const { return m_currentStep * m_dt; }
-amrex::Real DiscreteTime::initial() const { return m_initialStep * m_dt; };
-amrex::Real DiscreteTime::final() const { return m_finalStep * m_dt; };
-size_t const& DiscreteTime::current_step() const { return m_currentStep; }
-size_t const& DiscreteTime::initial_step() const { return m_initialStep; }
-size_t const& DiscreteTime::final_step() const { return m_finalStep; }
+amrex::Real const& DiscreteTime::dt () const { return m_dt; }
+amrex::Real DiscreteTime::t () const { return m_currentStep * m_dt; }
+amrex::Real DiscreteTime::initial () const { return m_initialStep * m_dt; };
+amrex::Real DiscreteTime::final () const { return m_finalStep * m_dt; };
+size_t const& DiscreteTime::current_step () const { return m_currentStep; }
+size_t const& DiscreteTime::initial_step () const { return m_initialStep; }
+size_t const& DiscreteTime::final_step () const { return m_finalStep; }
 
-bool DiscreteTime::continue_simulation() const { return m_currentStep <= m_finalStep; };
-void DiscreteTime::step() { m_currentStep++; };
+bool DiscreteTime::continue_simulation () const { return m_currentStep <= m_finalStep; };
+void DiscreteTime::step () { m_currentStep++; };
 
 void serialize (std::string const& label, DiscreteTime const& time, H5GroupHandle const& group)
 {

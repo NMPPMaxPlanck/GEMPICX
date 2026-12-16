@@ -41,7 +41,7 @@ public:
     amrex::Parser m_parserRho, m_parserPhi;
     amrex::ParserExecutor<s_nVar> m_funcRho, m_funcPhi;
 
-    HypreNonperiodicPoissonTest()
+    HypreNonperiodicPoissonTest ()
     {
         // Analytical rho and phi such that -Delta phi = rho
 #if AMREX_SPACEDIM == 2
@@ -88,7 +88,8 @@ public:
 
         if (infra.geometry().isAllPeriodic())
         {
-            amrex::Real phiSum = phi.m_data.sum_unique(0, false, infra.geometry().periodicity());
+            amrex::Real phiSum =
+                phi.m_data.sum_unique(0, /*local=*/false, infra.geometry().periodicity());
             amrex::Real ninv =
                 1.0 / GEMPIC_D_MULT(infra.m_nCell[xDir], infra.m_nCell[yDir], infra.m_nCell[zDir]);
             amrex::Real phiSumNinv = phiSum * ninv;

@@ -214,7 +214,7 @@ public:
 private:
     friend class BrokenFEECSpaces;
 
-    BrokenField(std::string const& label, std::shared_ptr<BrokenFEECSpaces const> spaces) :
+    BrokenField (std::string const& label, std::shared_ptr<BrokenFEECSpaces const> spaces) :
         m_label{label}, m_spaces{std::move(spaces)}
     {
         for (int fieldDir = 0; fieldDir < s_nDirections; ++fieldDir)
@@ -227,10 +227,8 @@ private:
                     type.setType(dir, amrex::IndexType::NODE);
                 }
             }
-            int numComp{1};
-            int numGhost{0};
             m_data[fieldDir].define(amrex::convert(m_spaces->box_array(), type),
-                                    m_spaces->distribution_mapping(), numComp, numGhost);
+                                    m_spaces->distribution_mapping(), /*nvar=*/1, /*ngrow=*/0);
         }
     }
 
@@ -302,14 +300,10 @@ template <BrokenFieldC A, SameLayout<A> B>
 void copy (A& a, B const& b)
 {
     Impl::check_same_spaces(a, b);
-    int srcComp{0};
-    int dstComp{0};
-    int numComp{1};
-    int numGhost{0};
     for (int fieldDir = 0; fieldDir < A::s_nDirections; ++fieldDir)
     {
-        amrex::MultiFab::Copy(a.multi_fab(fieldDir), b.multi_fab(fieldDir), srcComp, dstComp,
-                              numComp, numGhost);
+        amrex::MultiFab::Copy(a.multi_fab(fieldDir), b.multi_fab(fieldDir), /*srccomp=*/0,
+                              /*dstcomp=*/0, /*numcomp=*/1, /*nghost=*/0);
     }
 }
 
@@ -319,14 +313,11 @@ void linear_combination (R& result, amrex::Real a, X const& x, amrex::Real b, Y 
 {
     Impl::check_same_spaces(result, x);
     Impl::check_same_spaces(result, y);
-    int srcComp{0};
-    int dstComp{0};
-    int numComp{1};
-    int numGhost{0};
     for (int fieldDir = 0; fieldDir < R::s_nDirections; ++fieldDir)
     {
-        amrex::MultiFab::LinComb(result.multi_fab(fieldDir), a, x.multi_fab(fieldDir), srcComp, b,
-                                 y.multi_fab(fieldDir), srcComp, dstComp, numComp, numGhost);
+        amrex::MultiFab::LinComb(result.multi_fab(fieldDir), a, x.multi_fab(fieldDir), /*xcomp=*/0,
+                                 b, y.multi_fab(fieldDir), /*ycomp=*/0, /*dstcomp=*/0,
+                                 /*numcomp=*/1, /*nghost=*/0);
     }
 }
 
@@ -356,13 +347,10 @@ amrex::Real dot_product (A const& a, B const& b)
 {
     Impl::check_same_spaces(a, b);
     amrex::Real result{0.0};
-    int srcComp{0};
-    int numComp{1};
-    int numGhost{0};
     for (int fieldDir = 0; fieldDir < A::s_nDirections; ++fieldDir)
     {
-        result += amrex::MultiFab::Dot(a.multi_fab(fieldDir), srcComp, b.multi_fab(fieldDir),
-                                       srcComp, numComp, numGhost);
+        result += amrex::MultiFab::Dot(a.multi_fab(fieldDir), /*xcomp=*/0, b.multi_fab(fieldDir),
+                                       /*ycomp=*/0, /*numcomp=*/1, /*nghost=*/0);
     }
     return result;
 }

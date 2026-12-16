@@ -111,7 +111,7 @@ protected:
         "sin(x)*cos(y)*sin(z) - sin(x)*sin(y)*sin(z) + sin(x)*sin(y)*sin(z)";
 #endif
 
-    ExtDerivativesTest() : m_infra{Gempic::Test::Utils::get_default_compdom()} {}
+    ExtDerivativesTest () : m_infra{Gempic::Test::Utils::get_default_compdom()} {}
 };
 
 TEST_F(ExtDerivativesTest, Grad)

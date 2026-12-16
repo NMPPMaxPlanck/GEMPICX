@@ -53,7 +53,7 @@ public:
     amrex::Array<amrex::ParserExecutor<s_nVar>, 3> m_funcJcrossB;
     amrex::Array<amrex::Parser, 3> m_parserJcrossB;
 
-    DepositJcrossBTest()
+    DepositJcrossBTest ()
     {
         if constexpr (AMREX_SPACEDIM != 1)
         {
