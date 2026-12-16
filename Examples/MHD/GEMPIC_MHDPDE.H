@@ -35,7 +35,7 @@ struct MhdPdeParameters
 {
     amrex::Real m_gamma, m_cv, m_mu, m_nu;
 
-    MhdPdeParameters()
+    MhdPdeParameters ()
     {
         Gempic::Io::Parameters paramsPDE("PDE");
         paramsPDE.get("gamma", m_gamma);
@@ -600,7 +600,7 @@ void MHD<nVarPde, polyrecDegreeFv, ParamsClass, PdeTagType>::compute_norms_reduc
         amrex::IntVect(0), // zero ghost cells
         // ncomp,       // number of components
         [qLoc, idVol, myparams] AMREX_GPU_DEVICE(int boxNo, int i, int j, int k) noexcept
-        -> amrex::GpuTuple<AMREX_D_DECL(amrex::Real, amrex::Real, amrex::Real)>
+            -> amrex::GpuTuple<AMREX_D_DECL(amrex::Real, amrex::Real, amrex::Real)>
         {
             varArray<nVarPde> qGpu;
             amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> lmax{AMREX_D_DECL(0.0, 0.0, 0.0)};
@@ -664,7 +664,7 @@ template <int nVarPde, int polyrecDegreeFv, typename ParamsClass, typename PdeTa
 void MHD<nVarPde, polyrecDegreeFv, ParamsClass, PdeTagType>::init ()
 {
     int ncomp = nVarPde;
-    for (amrex::MFIter mfi(m_disc.m_fields->m_q.m_data, true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(m_disc.m_fields->m_q.m_data, /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox(); // real and ghost cells.
         // creating pointer to data for GPU:
@@ -692,8 +692,8 @@ void MHD<nVarPde, polyrecDegreeFv, ParamsClass, PdeTagType>::init ()
                 }
             });
     }
-    amrex::MultiFab::Copy(m_disc.m_fieldsTmpEx->m_q.m_data, m_disc.m_fields->m_q.m_data, 0, 0,
-                          ncomp, m_disc.m_nGhosts);
+    amrex::MultiFab::Copy(m_disc.m_fieldsTmpEx->m_q.m_data, m_disc.m_fields->m_q.m_data,
+                          /*srccomp=*/0, /*dstcomp=*/0, ncomp, m_disc.m_nGhosts);
 
     amrex::GpuArray<amrex::Real, 3> n, ndir;
     amrex::GpuArray<amrex::Real, 3> const idrLoc = {m_disc.m_idr};
@@ -709,7 +709,8 @@ void MHD<nVarPde, polyrecDegreeFv, ParamsClass, PdeTagType>::init ()
         n[idir] = 1.0;
         amrex::Real const dVol = m_disc.m_dVol;
         amrex::Real const dS = dVol * idrLoc[idir];
-        for (amrex::MFIter mfi(m_disc.m_fields->m_b.m_data[idir], true); mfi.isValid(); ++mfi)
+        for (amrex::MFIter mfi(m_disc.m_fields->m_b.m_data[idir], /*do_tiling=*/true);
+             mfi.isValid(); ++mfi)
         {
             amrex::Box const& bx = mfi.growntilebox(); // real and ghost cells.
             // creating pointer to data for GPU:
@@ -736,8 +737,8 @@ void MHD<nVarPde, polyrecDegreeFv, ParamsClass, PdeTagType>::init ()
                     bnewLoc(i, j, k) = qGpu[bxIdx + idir] * dS;
                 });
         }
-        amrex::MultiFab::Copy(m_disc.m_bold.m_data[idir], m_disc.m_fields->m_b.m_data[idir], 0, 0,
-                              ncomp, m_disc.m_nGhosts);
+        amrex::MultiFab::Copy(m_disc.m_bold.m_data[idir], m_disc.m_fields->m_b.m_data[idir],
+                              /*srccomp=*/0, /*dstcomp=*/0, ncomp, m_disc.m_nGhosts);
     }
 }
 
@@ -745,9 +746,10 @@ template <int nVarPde, int polyrecDegreeFv, typename ParamsClass, typename PdeTa
 void MHD<nVarPde, polyrecDegreeFv, ParamsClass, PdeTagType>::update_qnew ()
 {
     //Euler update
-    amrex::MultiFab::LinComb(m_disc.m_fields->m_q.m_data, 1.0, m_disc.m_fieldsTmpEx->m_q.m_data, 0,
-                             m_disc.m_dt, m_disc.m_fieldsDtEx->m_q.m_data, 0, 0, nVarPde,
-                             0); // no ghost cells update
+    amrex::MultiFab::LinComb(m_disc.m_fields->m_q.m_data, 1.0, m_disc.m_fieldsTmpEx->m_q.m_data,
+                             /*xcomp=*/0, m_disc.m_dt, m_disc.m_fieldsDtEx->m_q.m_data, /*ycomp=*/0,
+                             /*dstcomp=*/0, nVarPde,
+                             /*nghost=*/0); // no ghost cells update
     m_disc.m_fields->m_q.m_data.FillBoundary(
         m_disc.m_compDom.m_geom.periodicity()); // this will update the mpi/patch ghost cells
 }
@@ -1194,7 +1196,7 @@ public:
     {
         m_mhd.m_disc.m_fields->fill_boundary();
         m_mhd.m_disc.m_diagn.compute_and_write_to_file(m_mhd.m_disc.m_timeStep, m_mhd.m_disc.m_time,
-                                                       true);
+                                                       /*forceWrite=*/true);
     }
 
     /**
@@ -1231,7 +1233,7 @@ public:
         return m_mhd.m_disc.m_compDom.m_geom.periodicity();
     }
 
-    MhdfvNumericalScheme(int /*myrank*/, int /*nMPIranks*/) : m_mhd()
+    MhdfvNumericalScheme (int /*myrank*/, int /*nMPIranks*/) : m_mhd()
     {
         Gempic::Io::Parameters params("TimeLoop");
         amrex::Real dt;

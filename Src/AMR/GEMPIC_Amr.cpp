@@ -32,7 +32,7 @@ amrex::AmrInfo create_amr_info (Io::Parameters& params)
     return amrInfo;
 }
 
-GempicAmrCore::GempicAmrCore(Io::Parameters& params) :
+GempicAmrCore::GempicAmrCore (Io::Parameters& params) :
     amrex::AmrCore(create_geometry(params), create_amr_info(params))
 {
     std::string taggingFunction;
@@ -46,7 +46,10 @@ GempicAmrCore::GempicAmrCore(Io::Parameters& params) :
     params.get("MeshRefinement.taggingLevels", m_taggingLevels);
 }
 
-void GempicAmrCore::ErrorEst (int lev, amrex::TagBoxArray& tags, amrex::Real /*time*/, int /*ngrow*/)
+void GempicAmrCore::ErrorEst (int lev,
+                              amrex::TagBoxArray& tags,
+                              amrex::Real /*time*/,
+                              int /*ngrow*/)
 {
     if (lev >= m_taggingLevels.size()) return;
 
@@ -76,7 +79,7 @@ void GempicAmrCore::ErrorEst (int lev, amrex::TagBoxArray& tags, amrex::Real /*t
     }
 }
 
-MLFiniteDifferenceDeRhamSpaces::MLFiniteDifferenceDeRhamSpaces(
+MLFiniteDifferenceDeRhamSpaces::MLFiniteDifferenceDeRhamSpaces (
     Io::Parameters& params,
     std::shared_ptr<GempicAmrCore> amr,
     GaussLegendreQuadrature const& integrator) :
@@ -246,7 +249,7 @@ amrex::Vector<amrex::MultiFab> make_diagnostic_multifab (std::shared_ptr<GempicA
     for (int lev = 0; lev <= amr->finestLevel(); lev++)
     {
         diagnostics.push_back(
-            amrex::MultiFab(amr->boxArray(lev), amr->DistributionMap(lev), numComp, 0));
+            amrex::MultiFab(amr->boxArray(lev), amr->DistributionMap(lev), numComp, /*ngrow=*/0));
     }
     return diagnostics;
 }

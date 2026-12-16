@@ -26,7 +26,7 @@ class GempicAmrCore : public amrex::AmrCore
 {
 public:
     GempicAmrCore(Io::Parameters& params);
-    ~GempicAmrCore() override {}
+    ~GempicAmrCore () override {}
 
     void MakeNewLevelFromCoarse (int /*lev*/,
                                  amrex::Real /*time*/,
@@ -80,10 +80,10 @@ struct MLForm : public std::vector<Form>
 
     std::shared_ptr<GempicAmrCore> m_amr;
     std::string m_label;
-    std::optional<std::vector<LevelInterfaceType>> m_levelInterfaces;
+    std::optional<std::vector<LevelInterfaceType>> m_levelInterfaces{std::nullopt};
 
-    MLForm(std::shared_ptr<GempicAmrCore> const& amr, std::string label) :
-        m_amr{amr}, m_label{label}, m_levelInterfaces{std::nullopt}
+    MLForm (std::shared_ptr<GempicAmrCore> const& amr, std::string label) :
+        m_amr{amr}, m_label{label}
     {
     }
 };
@@ -412,7 +412,7 @@ amrex::Real sum_unique (T& t)
     for (int lev = 0; lev < static_cast<int>(t.size()); lev++)
     {
         sum += t[lev].multi_fab().sum_unique(
-            0, false, Gempic::Impl::to_amrex_periodicity(t[lev].discrete_grid()));
+            0, /*local=*/false, Gempic::Impl::to_amrex_periodicity(t[lev].discrete_grid()));
     }
     amrex::ParallelDescriptor::ReduceRealSum(sum);
     return sum;
@@ -484,10 +484,10 @@ void hodge_correction (T& mlform)
         else
         {
             auto const& li = mlform.m_levelInterfaces.value()[lev];
-            do_hodge_correction(mlform[lev + 1], li, li.m_baFine, li.m_dmFine, li.m_fineIdx, true,
-                                MLPrimalFormC<T>);
+            do_hodge_correction(mlform[lev + 1], li, li.m_baFine, li.m_dmFine, li.m_fineIdx,
+                                /*isFine=*/true, MLPrimalFormC<T>);
             do_hodge_correction(mlform[lev], li, li.m_baCoarse, li.m_dmCoarse, li.m_coarseIdx,
-                                false, MLPrimalFormC<T>);
+                                /*isFine=*/false, MLPrimalFormC<T>);
         }
     }
 }
@@ -567,10 +567,8 @@ void do_conforming_projection (T& coarseForm, T& fineForm, Impl::LevelInterface 
     tmp.refine(refRatio);
     auto baCoarse = amrex::BoxArray(std::move(tmp));
 
-    int nComp{1};
-    int nGhost{0};
-    fineData.define(baCoarse, li.m_dmCoarse, nComp, nGhost, amrex::MFInfo());
-    coarseData.define(baFineSummation, li.m_dmFine, nComp, nGhost, amrex::MFInfo());
+    fineData.define(baCoarse, li.m_dmCoarse, /*nvar=*/1, /*ngrow=*/0, amrex::MFInfo());
+    coarseData.define(baFineSummation, li.m_dmFine, /*nvar=*/1, /*ngrow=*/0, amrex::MFInfo());
 
     // both copy operations need to completed before proceeding to prevent race conditions
     fineData.ParallelCopy(fineForm.multi_fab(),
@@ -707,13 +705,11 @@ void do_conforming_projection_adjoint (T& coarseForm, T& fineForm, Impl::LevelIn
     tmp.refine(refRatio);
     auto baCoarse = amrex::BoxArray(std::move(tmp));
 
-    int nComp{1};
-    int nGhost{0};
-    fineData.define(baCoarse, li.m_dmCoarse, nComp, nGhost, amrex::MFInfo());
-    coarseData.define(baFineSummation, li.m_dmFine, nComp, nGhost, amrex::MFInfo());
+    fineData.define(baCoarse, li.m_dmCoarse, /*nvar=*/1, /*ngrow=*/0, amrex::MFInfo());
+    coarseData.define(baFineSummation, li.m_dmFine, /*nvar=*/1, /*ngrow=*/0, amrex::MFInfo());
     /// @todo: this tmp multifab is the complete fine level which is excessive
-    fineTmp.define(fineForm.multi_fab().boxArray(), fineForm.multi_fab().DistributionMap(), nComp,
-                   nGhost, amrex::MFInfo());
+    fineTmp.define(fineForm.multi_fab().boxArray(), fineForm.multi_fab().DistributionMap(),
+                   /*nvar=*/1, /*ngrow=*/0, amrex::MFInfo());
     fineTmp.setVal(0.0);
 
     // overlap copy of coarse data with local computation on fine

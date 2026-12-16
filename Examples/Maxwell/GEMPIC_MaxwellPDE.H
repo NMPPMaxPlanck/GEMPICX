@@ -103,7 +103,7 @@ public:
      * @param TypeDiscPde Numerical discretization type
      *
      */
-    GempicMaxwellMatOp(MaxwellDiscretization& disc) :
+    GempicMaxwellMatOp (MaxwellDiscretization& disc) :
         m_drc(disc.m_drc), m_estar(disc.m_drc), m_bstar(disc.m_drc), m_v2fieldTmp(disc.m_drc)
     {
     }
@@ -237,8 +237,8 @@ public:
     {
         for (int idir = 0; idir < 3; ++idir)
         {
-            for (amrex::MFIter mfi(m_disc.m_fieldsDtIm->m_b.m_data[idir], true); mfi.isValid();
-                 ++mfi)
+            for (amrex::MFIter mfi(m_disc.m_fieldsDtIm->m_b.m_data[idir], /*do_tiling=*/true);
+                 mfi.isValid(); ++mfi)
             {
                 amrex::Box const& bx = mfi.tilebox(); // OPENMP valid box is for real cells.
                 // creating pointer to data for GPU:
@@ -254,8 +254,8 @@ public:
         }
         for (int idir = 0; idir < 3; ++idir)
         {
-            for (amrex::MFIter mfi(m_disc.m_fieldsDtIm->m_e.m_data[idir], true); mfi.isValid();
-                 ++mfi)
+            for (amrex::MFIter mfi(m_disc.m_fieldsDtIm->m_e.m_data[idir], /*do_tiling=*/true);
+                 mfi.isValid(); ++mfi)
             {
                 amrex::Box const& bx = mfi.tilebox(); // OPENMP valid box is for real cells.
                 // creating pointer to data for GPU:
@@ -333,7 +333,7 @@ public:
      */
     amrex::Periodicity get_periodicity () override { return m_disc.m_compDom.m_geom.periodicity(); }
 
-    MaxwellNumericalScheme() :
+    MaxwellNumericalScheme () :
         m_disc(),
         m_maxwell(m_disc),
         m_myCg2{std::make_unique<

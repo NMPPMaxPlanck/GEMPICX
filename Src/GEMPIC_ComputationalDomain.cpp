@@ -14,11 +14,11 @@
 namespace Gempic
 {
 //! @cond EXCLUDE_API_DOC
-DiscreteAxis::DiscreteAxis(amrex::Real domainLo,
-                           amrex::Real domainHi,
-                           int nCells,
-                           IndexPosition idxPosition,
-                           bool periodic) :
+DiscreteAxis::DiscreteAxis (amrex::Real domainLo,
+                            amrex::Real domainHi,
+                            int nCells,
+                            IndexPosition idxPosition,
+                            bool periodic) :
     m_domainLo{domainLo}, m_domainHi{domainHi}, m_idxPosition{idxPosition}, m_periodicity{periodic}
 {
     switch (m_idxPosition)
@@ -34,11 +34,11 @@ DiscreteAxis::DiscreteAxis(amrex::Real domainLo,
     }
 }
 
-DiscreteGrid::DiscreteGrid(std::array<amrex::Real, AMREX_SPACEDIM> domainLo,
-                           std::array<amrex::Real, AMREX_SPACEDIM> domainHi,
-                           std::array<int, AMREX_SPACEDIM> nCells,
-                           std::array<DiscreteAxis::IndexPosition, AMREX_SPACEDIM> idxPosition,
-                           std::array<bool, AMREX_SPACEDIM> periodicity)
+DiscreteGrid::DiscreteGrid (std::array<amrex::Real, AMREX_SPACEDIM> domainLo,
+                            std::array<amrex::Real, AMREX_SPACEDIM> domainHi,
+                            std::array<int, AMREX_SPACEDIM> nCells,
+                            std::array<DiscreteAxis::IndexPosition, AMREX_SPACEDIM> idxPosition,
+                            std::array<bool, AMREX_SPACEDIM> periodicity)
 {
     for (int dir = 0; dir < AMREX_SPACEDIM; ++dir)
     {
@@ -47,8 +47,8 @@ DiscreteGrid::DiscreteGrid(std::array<amrex::Real, AMREX_SPACEDIM> domainLo,
     }
 }
 
-DiscreteGrid::DiscreteGrid(Io::Parameters& params,
-                           std::array<DiscreteAxis::IndexPosition, AMREX_SPACEDIM> idxPosition)
+DiscreteGrid::DiscreteGrid (Io::Parameters& params,
+                            std::array<DiscreteAxis::IndexPosition, AMREX_SPACEDIM> idxPosition)
 {
     // Initialize infrastructure:
     std::array<int, AMREX_SPACEDIM> nCells{};
@@ -73,7 +73,7 @@ DiscreteGrid::DiscreteGrid(Io::Parameters& params,
     params.get("ComputationalDomain.domainLo", domainLo);
     if (params.exists("ComputationalDomain.domainHi") and params.exists("k"))
     {
-        throw std::invalid_argument (
+        throw std::invalid_argument(
             "Parameters `ComputationalDomain.domainHi` and `k` are both provided in the parameter "
             "file.");
     }
@@ -94,7 +94,7 @@ DiscreteGrid::DiscreteGrid(Io::Parameters& params,
             }
             else
             {
-                throw std::invalid_argument (
+                throw std::invalid_argument(
                     "Parameter `k` can only be used on a periodic domain. On a non-periodic domain "
                     "use `ComputationalDomain.domainHi`");
             }
@@ -102,15 +102,15 @@ DiscreteGrid::DiscreteGrid(Io::Parameters& params,
     }
     else
     {
-        throw std::invalid_argument (
+        throw std::invalid_argument(
             "One of the two parameters `ComputationalDomain.domainHi` or `k` has to be provided in "
             "the parameter file.");
     }
     *this = DiscreteGrid{domainLo, domainHi, nCells, idxPosition, periodicity};
 }
 
-DiscreteGrid::DiscreteGrid(amrex::Geometry const& geom,
-                           std::array<DiscreteAxis::IndexPosition, AMREX_SPACEDIM> idxPosition)
+DiscreteGrid::DiscreteGrid (amrex::Geometry const& geom,
+                            std::array<DiscreteAxis::IndexPosition, AMREX_SPACEDIM> idxPosition)
 {
     std::array<amrex::Real, AMREX_SPACEDIM> domainLo, domainHi;
     std::array<int, AMREX_SPACEDIM> nCells;
@@ -345,12 +345,12 @@ amrex::Periodicity to_amrex_periodicity (DiscreteGrid const& discreteGrid)
 }
 } // namespace Impl
 
-ComputationalDomain::ComputationalDomain(std::array<amrex::Real, AMREX_SPACEDIM> const& domainLo,
-                                         std::array<amrex::Real, AMREX_SPACEDIM> const& domainHi,
-                                         amrex::IntVect const& nCell,
-                                         amrex::IntVect const& maxGridSize,
-                                         std::array<int, AMREX_SPACEDIM> const& isPeriodic,
-                                         amrex::CoordSys::CoordType coordType) :
+ComputationalDomain::ComputationalDomain (std::array<amrex::Real, AMREX_SPACEDIM> const& domainLo,
+                                          std::array<amrex::Real, AMREX_SPACEDIM> const& domainHi,
+                                          amrex::IntVect const& nCell,
+                                          amrex::IntVect const& maxGridSize,
+                                          std::array<int, AMREX_SPACEDIM> const& isPeriodic,
+                                          amrex::CoordSys::CoordType coordType) :
     m_nCell{nCell}
 {
     Kokkos::Profiling::ScopedRegion region(
@@ -370,7 +370,7 @@ ComputationalDomain::ComputationalDomain(std::array<amrex::Real, AMREX_SPACEDIM>
     m_distriMap.define(m_grid);
 }
 
-ComputationalDomain::ComputationalDomain()
+ComputationalDomain::ComputationalDomain ()
 {
     Io::Parameters params("ComputationalDomain");
     // Initialize infrastructure:

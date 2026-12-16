@@ -25,7 +25,7 @@ private:
     RNumber m_sum;
 
 public:
-    HarmonicSeries(std::string const simulationName) : TimeStepperBase(simulationName)
+    HarmonicSeries (std::string const simulationName) : TimeStepperBase(simulationName)
     {
         m_sum.set(0);
     }

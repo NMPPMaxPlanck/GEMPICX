@@ -41,7 +41,7 @@ std::array<std::array<DiscreteField::DOFCategory, AMREX_SPACEDIM>, 3> vector_fie
 class DiscreteFieldsTest : public ::testing::Test
 {
 public:
-    DiscreteFieldsTest()
+    DiscreteFieldsTest ()
     {
         m_parameters.set("ComputationalDomain.domainLo", m_domainLo);
         m_parameters.set("k", m_k);
@@ -733,7 +733,7 @@ TEST(DiscreteFieldBoundaryConditionsTest, extrapolation)
 class LinearAlgebraTest : public ::testing::Test
 {
 public:
-    LinearAlgebraTest()
+    LinearAlgebraTest ()
     {
         m_parameters.set("ComputationalDomain.domainLo", m_domainLo);
         m_parameters.set("k", m_k);
@@ -869,7 +869,7 @@ protected:
     int m_nComps{1};
     static int const s_gSize{5};
 
-    FieldsTest() : m_infra{Gempic::Test::Utils::get_compdom(s_gSize)} {}
+    FieldsTest () : m_infra{Gempic::Test::Utils::get_compdom(s_gSize)} {}
 };
 
 TEST_F(FieldsTest, OperatorsHodge2)

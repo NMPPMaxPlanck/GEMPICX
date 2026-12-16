@@ -405,7 +405,7 @@ public:
         amrex::Real denominator = amrex::Math::powi<s_wenoR>(oscillationIndicator + s_wenoEpsilon);
         return get_weno_lambda(iStencil) / denominator;
     }
-    WENOweight() { return; };
+    WENOweight () { return; };
 };
 
 template <int nVarFv, int polyrecDegreeFv>
@@ -424,9 +424,10 @@ public:
     static constexpr int s_weno1dNodeStencilLo{-polyrecDegreeFv};
     static constexpr int s_weno1dNodeStencilHi{polyrecDegreeFv + 1};
 
-    static constexpr int s_volumeDof{AMREX_D_PICK(s_wenoHistNDof,
-                                                  s_wenoHistNDof* s_wenoHistNDof,
-                                                  s_wenoHistNDof* s_wenoHistNDof* s_wenoHistNDof)};
+    static constexpr int s_volumeDof{
+        AMREX_D_PICK(s_wenoHistNDof,
+                     s_wenoHistNDof* s_wenoHistNDof,
+                     s_wenoHistNDof * s_wenoHistNDof * s_wenoHistNDof)};
     static constexpr int s_faceDof{AMREX_D_PICK(1, s_wenoHistNDof, s_wenoHistNDof* s_wenoHistNDof)};
     static constexpr int s_edgeDof{AMREX_D_PICK(1, 1, s_wenoHistNDof)};
 
@@ -1294,7 +1295,7 @@ public:
  */
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::tvd_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::tvd_reconstruction_1d (
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, polyrecDegreeFv, amrex::Order::C>& whWeno,
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, 2 * polyrecDegreeFv, amrex::Order::C> const&
         inputVector) const
@@ -1323,7 +1324,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::tvd_reconstruction_1d(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::linear_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::linear_reconstruction_1d (
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, polyrecDegreeFv, amrex::Order::C>& whWeno,
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, 2 * polyrecDegreeFv, amrex::Order::C> const&
         inputVector) const
@@ -1357,7 +1358,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::linear_reconstruction_1d(
  */
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::zero_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::zero_reconstruction_1d (
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, polyrecDegreeFv, amrex::Order::C>& whWeno,
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, 2 * polyrecDegreeFv, amrex::Order::C> const&
         inputVector) const
@@ -1921,7 +1922,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::FVreconstruction()
 // MAIN CALL TO THE CHOSEN RECONSTRUCTION
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d (
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, polyrecDegreeFv, amrex::Order::C>& whWeno,
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, 2 * polyrecDegreeFv, amrex::Order::C> const&
         inputVector) const
@@ -1941,7 +1942,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d (
     amrex::Array1D<amrex::Real, 0, polyrecDegreeFv>& whWeno,
     amrex::Array1D<amrex::Real, 0, 2 * polyrecDegreeFv> const& inputVector) const
 {
@@ -1950,7 +1951,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d (
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, polyrecDegreeFv, amrex::Order::C>& whWeno,
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, 2 * polyrecDegreeFv, amrex::Order::C> const&
         inputVector,
@@ -1963,7 +1964,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d (
     amrex::Array1D<amrex::Real, 0, polyrecDegreeFv>& whWeno,
     amrex::Array1D<amrex::Real, 0, 2 * polyrecDegreeFv> const& inputVector,
     squareMatrixArray<3, polyrecDegreeFv + 1> const& wenOhist2LocalGLintIn,
@@ -1976,7 +1977,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_cell2cell_reconstruction_1d(
 // MAIN CALL TO THE CHOSEN RECONSTRUCTION
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_node2cell_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_node2cell_reconstruction_1d (
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, polyrecDegreeFv + 1, amrex::Order::C>& whWeno,
     amrex::Array2D<amrex::Real,
                    0,
@@ -2000,7 +2001,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_node2cell_reconstruction_1d(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_node2cell_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_node2cell_reconstruction_1d (
     amrex::Array1D<amrex::Real, 0, polyrecDegreeFv + 1>& whWeno,
     amrex::Array1D<amrex::Real, 0, 2 * (polyrecDegreeFv + 1) - 1> const& inputVector) const
 {
@@ -2009,7 +2010,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_node2cell_reconstruction_1d(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::weno_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::weno_reconstruction_1d (
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, polyrecDegreeFv, amrex::Order::C>& whWeno,
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, 2 * polyrecDegreeFv, amrex::Order::C> const&
         inputVector) const
@@ -2081,7 +2082,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::weno_reconstruction_1d(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::weno_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::weno_reconstruction_1d (
     amrex::Array1D<amrex::Real, 0, polyrecDegreeFv>& whWeno,
     amrex::Array1D<amrex::Real, 0, 2 * polyrecDegreeFv> const& inputVector) const
 {
@@ -2143,7 +2144,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::weno_reconstruction_1d(
  */
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::weno_node2cell_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::weno_node2cell_reconstruction_1d (
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, polyrecDegreeFv + 1, amrex::Order::C>& whWeno,
     amrex::Array2D<amrex::Real,
                    0,
@@ -2219,7 +2220,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::weno_node2cell_reconstruction_1d(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::weno_node2cell_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::weno_node2cell_reconstruction_1d (
     amrex::Array1D<amrex::Real, 0, polyrecDegreeFv + 1>& whWeno,
     amrex::Array1D<amrex::Real, 0, 2 * (polyrecDegreeFv + 1) - 1> const& inputVector) const
 {
@@ -2278,7 +2279,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::weno_node2cell_reconstruction_1d(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::polynomial_reconstruction_1d(
+FVreconstruction<nVarFv, polyrecDegreeFv>::polynomial_reconstruction_1d (
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, polyrecDegreeFv, amrex::Order::C>& whWeno,
     amrex::Array2D<amrex::Real, 0, nVarFv - 1, 0, 2 * polyrecDegreeFv, amrex::Order::C> const&
         inputVector) const
@@ -2311,7 +2312,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::polynomial_reconstruction_1d(
 template <int nVarFv, int polyrecDegreeFv>
 template <int degree>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::legendre_interpolating_g_leg_nodes_mp(
+FVreconstruction<nVarFv, polyrecDegreeFv>::legendre_interpolating_g_leg_nodes_mp (
     amrex::GpuArray<amrex::Real, degree + 1>& phi,
     amrex::GpuArray<amrex::Real, degree + 1>& phiXi,
     amrex::Real const xi)
@@ -2399,7 +2400,7 @@ void FVreconstruction<nVarFv, polyrecDegreeFv>::LegendreWrapper<degree>::call (
 
 template <int nVarFv, int polyrecDegreeFv>
 template <int... degrees>
-constexpr auto FVreconstruction<nVarFv, polyrecDegreeFv>::make_table(
+constexpr auto FVreconstruction<nVarFv, polyrecDegreeFv>::make_table (
     std::integer_sequence<int, degrees...>)
 {
     return std::array{&LegendreWrapper<degrees>::call...};
@@ -2433,7 +2434,7 @@ void FVreconstruction<nVarFv, polyrecDegreeFv>::legendre_interpolating_vec (
 template <int nVarFv, int polyrecDegreeFv>
 template <int degree>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::legendre_interpolating_weno_stencil_nodes(
+FVreconstruction<nVarFv, polyrecDegreeFv>::legendre_interpolating_weno_stencil_nodes (
     amrex::GpuArray<amrex::Real, degree + 1>& phi,
     amrex::GpuArray<amrex::Real, degree + 1>& phiXi,
     amrex::Real const xi)
@@ -2495,7 +2496,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::legendre_interpolating_weno_stencil_n
 template <int nVarFv, int polyrecDegreeFv>
 template <int degree>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::legendre_histopolating_weno_stencil_nodes(
+FVreconstruction<nVarFv, polyrecDegreeFv>::legendre_histopolating_weno_stencil_nodes (
     amrex::GpuArray<amrex::Real, degree + 1>& phi, amrex::Real const xi)
 {
     // Initialize variables
@@ -2527,7 +2528,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::legendre_histopolating_weno_stencil_n
 template <int nVarFv, int polyrecDegreeFv>
 template <typename ParamsClass, typename PdeTagType, ReconstructionMode userRecMode>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_reconstruction(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_reconstruction (
     dofXYZ_Array3D<polyrecDegreeFv, nVarFv>& whwenoxyz3d,
     amrex::Array4<amrex::Real const> const& w0,
     ParamsClass const& myparams,
@@ -2552,7 +2553,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_reconstruction(
 template <int nVarFv, int polyrecDegreeFv>
 template <typename ParamsClass, typename PdeTagType, ReconstructionMode userRecMode>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_fv_fluxes(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_fv_fluxes (
     amrex::Array4<amrex::Real> const& F,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof> const> const& ql,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof> const> const& qr,
@@ -2581,7 +2582,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_fv_fluxes(
 template <int nVarFv, int polyrecDegreeFv>
 template <typename ParamsClass, typename PdeTagType>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_fv_fluxes_charvar(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_fv_fluxes_charvar (
     amrex::Array4<amrex::Real> const& F,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof> const> const& ql,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof> const> const& qr,
@@ -2639,7 +2640,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_fv_fluxes_charvar(
 template <int nVarFv, int polyrecDegreeFv>
 template <typename ParamsClass, typename PdeTagType>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_fv_fluxes_primvar(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_fv_fluxes_primvar (
     amrex::Array4<amrex::Real> const& F,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof> const> const& ql,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof> const> const& qr,
@@ -2702,7 +2703,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_fv_fluxes_primvar(
 template <int nVarFv, int polyrecDegreeFv>
 template <typename ParamsClass, typename PdeTagType>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_reconstruction_primvar(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_reconstruction_primvar (
     dofXYZ_Array3D<polyrecDegreeFv, nVarFv>& whwenoxyz3d,
     amrex::Array4<amrex::Real const> const& w0,
     ParamsClass const& /*myparams*/,
@@ -2830,7 +2831,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_reconstruction_primva
 template <int nVarFv, int polyrecDegreeFv>
 template <typename ParamsClass, typename PdeTagType>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_reconstruction_charvar(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_reconstruction_charvar (
     dofXYZ_Array3D<polyrecDegreeFv, nVarFv>& whwenoxyz3d,
     amrex::Array4<amrex::Real const> const& w0,
     ParamsClass const& myparams,
@@ -2991,7 +2992,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_reconstruction_charva
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2x_reconstruction(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2x_reconstruction (
     dofXYZ_V2x_Array3D<polyrecDegreeFv>& bxhwenoxyz3d,
     amrex::Array4<amrex::Real const> const& bx0,
     amrex::Real const idFace,
@@ -3095,7 +3096,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2x_reconstruction(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2y_reconstruction(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2y_reconstruction (
     dofXYZ_V2y_Array3D<polyrecDegreeFv>& byhwenoxyz3d,
     amrex::Array4<amrex::Real const> const& by0,
     amrex::Real const idFace,
@@ -3199,7 +3200,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2y_reconstruction(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2z_reconstruction(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2z_reconstruction (
     dofXYZ_V2z_Array3D<polyrecDegreeFv>& bzhwenoxyz3d,
     amrex::Array4<amrex::Real const> const& bz0,
     amrex::Real const idFace,
@@ -3303,7 +3304,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2z_reconstruction(
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_to_x_face_reconstruction(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_to_x_face_reconstruction (
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qLx,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qRx,
     dofXYZ_Array3D<polyrecDegreeFv, nVarFv> const& whwenoxyz3d,
@@ -3340,7 +3341,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_to_x_face_reconstruct
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_to_y_face_reconstruction(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_to_y_face_reconstruction (
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qLy,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qRy,
     dofXYZ_Array3D<polyrecDegreeFv, nVarFv> const& whwenoxyz3d,
@@ -3377,7 +3378,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_to_y_face_reconstruct
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_to_z_face_reconstruction(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_to_z_face_reconstruction (
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qLz,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qRz,
     dofXYZ_Array3D<polyrecDegreeFv, nVarFv> const& whwenoxyz3d,
@@ -3414,7 +3415,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v3_to_z_face_reconstruct
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2x_to_x_face_reconstruction(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2x_to_x_face_reconstruction (
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qLx,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qRx,
     dofXYZ_V2x_Array3D<polyrecDegreeFv> const& v2xWenoxyz3d,
@@ -3448,7 +3449,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2x_to_x_face_reconstruc
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2y_to_y_face_reconstruction(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2y_to_y_face_reconstruction (
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qLy,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qRy,
     dofXYZ_V2y_Array3D<polyrecDegreeFv> const& v2yWenoxyz3d,
@@ -3483,7 +3484,7 @@ FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2y_to_y_face_reconstruc
 
 template <int nVarFv, int polyrecDegreeFv>
 AMREX_GPU_HOST_DEVICE GEMPIC_FORCE_INLINE void
-FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2z_to_z_face_reconstruction(
+FVreconstruction<nVarFv, polyrecDegreeFv>::compute_weno_v2z_to_z_face_reconstruction (
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qLz,
     amrex::Array4<amrex::GpuArray<amrex::Real, s_faceDof>> const& qRz,
     dofXYZ_V2z_Array3D<polyrecDegreeFv> const& v2zWenoxyz3d,

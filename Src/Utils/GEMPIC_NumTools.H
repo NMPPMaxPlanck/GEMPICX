@@ -74,7 +74,8 @@ void sum_boundary_sync (amrex::FabArray<amrex::BaseFab<DataStruct>>& thisMF,
     int const ncomp = thisMF.nComp();
 
     amrex::FabArray<amrex::BaseFab<DataStruct>> tmpmf(thisMF.boxArray(), thisMF.DistributionMap(),
-                                                      ncomp, 0, amrex::MFInfo(), thisMF.Factory());
+                                                      ncomp, /*ngrow=*/0, amrex::MFInfo(),
+                                                      thisMF.Factory());
 
     DataStruct locdof0;
     locdof0.fill(0.0); // we assume dataStruct has a fill(amrex::Real) function.
@@ -319,7 +320,7 @@ typename FAB::value_type wgt_dot (amrex::FabArray<FAB> const& wgt,
     else
 #endif
     {
-        for (amrex::MFIter mfi(x, true); mfi.isValid(); ++mfi)
+        for (amrex::MFIter mfi(x, /*do_tiling=*/true); mfi.isValid(); ++mfi)
         {
             amrex::Box const& bx = mfi.tilebox(); //growntilebox(nghost);
             auto const& xfab = x.const_array(mfi);
@@ -861,7 +862,7 @@ struct LUdcmpRuntime
     T m_rowSwapParity = 1; // parity of row swaps
     int m_n = 0;
 
-    LUdcmpRuntime(std::vector<T> const& aIn)
+    LUdcmpRuntime (std::vector<T> const& aIn)
     {
         AMREX_ASSERT(!aIn.empty());
         // Determine size m_n from aIn

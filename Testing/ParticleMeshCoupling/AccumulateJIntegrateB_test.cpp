@@ -100,7 +100,7 @@ protected:
     amrex::GpuArray<amrex::Real, 2> m_bfields{0., 0.};
     amrex::GpuArray<amrex::Real, std::max(s_degX, std::max(s_degY, s_degZ)) + 4> m_primitive;
 
-    AccumulateJUpdateVC2Test() : m_infra(Gempic::Test::Utils::get_compdom(0.0, 10.0, 10, 10, 1))
+    AccumulateJUpdateVC2Test () : m_infra(Gempic::Test::Utils::get_compdom(0.0, 10.0, 10, 10, 1))
     {
         // particle settings
         double charge{1};

@@ -48,10 +48,10 @@ public:
      * @param[in] isLastType is this the last type in the group?
      * @param[in] fileName default file name suggested by MultiReducedDiagnostics
      */
-    ElecFieldEnergy(std::string const& rdName,
-                    int& indexNum,
-                    bool isLastType,
-                    std::string const& fileName) :
+    ElecFieldEnergy (std::string const& rdName,
+                     int& indexNum,
+                     bool isLastType,
+                     std::string const& fileName) :
         ReducedDiagnostics<vdim, degx, degy, degz, ndata>(rdName, indexNum, isLastType, fileName)
     {
         Kokkos::Profiling::ScopedRegion region("Gempic::Io::ElecFieldEnergy()");
@@ -199,9 +199,10 @@ private:
         for (int dir = 0; dir < noutputs; dir++)
         {
             auto mask = amrex::OwnerMask(fieldE.m_data[dir], periodicity);
-            this->m_data[dir] =
-                0.5 * amrex::MultiFab::Dot(*mask, fieldE.m_data[dir], 0, fieldD.m_data[dir], 0,
-                                           fieldE.m_data[dir].nComp(), 0, 0);
+            this->m_data[dir] = 0.5 * amrex::MultiFab::Dot(*mask, fieldE.m_data[dir], /*xcomp=*/0,
+                                                           fieldD.m_data[dir], /*ycomp=*/0,
+                                                           fieldE.m_data[dir].nComp(), /*nghost=*/0,
+                                                           /*local=*/false);
         }
     }
 };

@@ -332,7 +332,7 @@ protected:
     int m_gaussNodes = 6;
     amrex::Real const m_tol = 1e-15;
 
-    FDDeRhamComplexProjectionTest() : m_infra{Gempic::Test::Utils::get_default_compdom()} {}
+    FDDeRhamComplexProjectionTest () : m_infra{Gempic::Test::Utils::get_default_compdom()} {}
 };
 
 TEST_F(FDDeRhamComplexProjectionTest, TestProjectionOneTwoForms)

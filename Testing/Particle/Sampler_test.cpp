@@ -234,7 +234,7 @@ protected:
     ComputationalDomain m_infra;
     amrex::Real m_tol{1e-1};
 
-    SamplerTest() : m_infra{Gempic::Test::Utils::get_default_compdom()}
+    SamplerTest () : m_infra{Gempic::Test::Utils::get_default_compdom()}
     {
         // 2pi(domainHi - domainLo) = k
         std::array<amrex::Real, AMREX_SPACEDIM> domainSize = {
@@ -348,7 +348,7 @@ protected:
     amrex::Vector<amrex::DistributionMapping> m_dm;
     amrex::Real m_tol{1e-1};
 
-    SamplerTestMultiLevel()
+    SamplerTestMultiLevel ()
     {
         Gempic::Test::Utils::init_multilevel_domain(m_geom, m_ba, m_dm);
         // 2pi(domainHi - domainLo) = k
@@ -435,7 +435,7 @@ protected:
     ComputationalDomain m_infra;
     amrex::Real m_tol{1e-1};
 
-    RelativisticSamplerTest() : m_infra{Gempic::Test::Utils::get_default_compdom()}
+    RelativisticSamplerTest () : m_infra{Gempic::Test::Utils::get_default_compdom()}
     {
         std::string const speciesName = "species0";
         m_parameters.set("Particle.speciesNames", speciesName);

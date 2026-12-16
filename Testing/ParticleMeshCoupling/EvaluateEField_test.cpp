@@ -104,7 +104,7 @@ protected:
     std::vector<std::unique_ptr<ParticleSpecies<s_vDim>>> m_particles;
     std::shared_ptr<FDDeRhamComplex> m_deRham;
 
-    EvaluateEFieldTest() :
+    EvaluateEFieldTest () :
         m_infra{get_compdom(amrex::IntVect{AMREX_D_DECL(10, 10, 10)},
                             amrex::IntVect{AMREX_D_DECL(10, 10, 10)})}
     {

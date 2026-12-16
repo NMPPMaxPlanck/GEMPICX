@@ -38,7 +38,7 @@ struct IOParameters
     amrex::Real m_dtIo, m_timeIo;
     bool m_printOutNSteps, m_printOutTime;
 
-    IOParameters()
+    IOParameters ()
     {
         Gempic::Io::Parameters paramsTIME("TimeLoop");
         paramsTIME.get("tend", m_tEnd);
@@ -143,12 +143,12 @@ struct MaxwellFieldsHandlerStruct
     /**
      * Constructor
      */
-    MaxwellFieldsHandlerStruct(std::shared_ptr<MaxwellDeRham>& drc) :
+    MaxwellFieldsHandlerStruct (std::shared_ptr<MaxwellDeRham>& drc) :
         m_b(drc), m_e(drc), m_nGhost{AMREX_D_DECL(0, 0, 0)}
     {
     }
 
-    ~MaxwellFieldsHandlerStruct() override
+    ~MaxwellFieldsHandlerStruct () override
     { // Destructor called when deleted via base class pointer
       // Cleanup code for MaxwellFieldsHandlerStruct
     }
@@ -199,7 +199,7 @@ struct MaxwellDiscretization : public StructDefinitions
         return fieldRegistry;
     }
 
-    MaxwellDiscretization() :
+    MaxwellDiscretization () :
         m_drc{std::make_shared<MaxwellDeRham>(m_compDom, s_hodgeDegree, s_maxSplineDegree)},
         m_fields(std::make_shared<MaxwellFieldsHandlerStruct>(m_drc)), // this has to be registered
         m_fieldsDtEx(std::make_shared<MaxwellFieldsHandlerStruct>(m_drc)),

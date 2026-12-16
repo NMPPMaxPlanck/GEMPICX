@@ -84,13 +84,13 @@ struct TestFieldsHandlerStruct : BaseFieldsHandlerStruct<TestFieldsHandlerStruct
     /**
      * Constructor
      */
-    TestFieldsHandlerStruct(std::shared_ptr<FDDeRhamComplex>& /*drc*/) {}
+    TestFieldsHandlerStruct (std::shared_ptr<FDDeRhamComplex>& /*drc*/) {}
 
     // this is necessary to define array of this classes: first define the array, then construct
     // component by component.
     TestFieldsHandlerStruct() = default; // Default constructor
 
-    ~TestFieldsHandlerStruct() override
+    ~TestFieldsHandlerStruct () override
     { // Destructor called when deleted via base class pointer
       // Cleanup code for TestFieldsHandlerStruct
     }
@@ -306,7 +306,7 @@ public:
         return tmpPeriodicity;
     }
 
-    TestNumericalScheme() :
+    TestNumericalScheme () :
         m_compDom{Gempic::Test::Utils::get_compdom(0.0, 3.0, 3, 10, 0)},
         m_drc{
             std::make_shared<FDDeRhamComplex>(m_compDom,
@@ -427,7 +427,7 @@ public:
         }
     }
 
-    RkButcherTableauTest() : m_numericalScheme() {}
+    RkButcherTableauTest () : m_numericalScheme() {}
 };
 
 template <typename RkTagWrapper> //, typename intRkType>
@@ -443,7 +443,7 @@ public:
 
     void rk_explicit () { this->rk(m_explicitRk); }
 
-    RkButcherTableauExplicitTest() :
+    RkButcherTableauExplicitTest () :
         m_explicitRk(this->m_numericalScheme.m_fields,
                      this->m_numericalScheme,
                      this->m_numericalScheme.m_drc,
@@ -465,7 +465,7 @@ public:
 
     void rk_implicit_explicit () { this->rk(m_implicitExplicitRk); }
 
-    RkButcherTableauImexTest() :
+    RkButcherTableauImexTest () :
         m_implicitExplicitRk(this->m_numericalScheme.m_fields,
                              this->m_numericalScheme,
                              this->m_numericalScheme.m_drc,

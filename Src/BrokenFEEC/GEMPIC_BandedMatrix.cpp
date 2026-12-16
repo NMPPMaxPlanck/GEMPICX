@@ -12,14 +12,14 @@
 
 namespace Gempic::BrokenFEEC
 {
-BandedMatrix::BandedMatrix(int size, int halfBandwidth) :
+BandedMatrix::BandedMatrix (int size, int halfBandwidth) :
     m_size{size},
     m_halfBandwidth{halfBandwidth},
     m_data(static_cast<size_t>(size) * (2 * halfBandwidth + 1), 0.0)
 {
 }
 
-amrex::Real& BandedMatrix::operator ()(int i, int j)
+amrex::Real& BandedMatrix::operator()(int i, int j)
 {
     GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(in_band(i, j), "BandedMatrix: entry (" + std::to_string(i) +
                                                          ", " + std::to_string(j) +
@@ -27,7 +27,7 @@ amrex::Real& BandedMatrix::operator ()(int i, int j)
     return m_data[index(i, j)];
 }
 
-amrex::Real BandedMatrix::operator ()(int i, int j) const
+amrex::Real BandedMatrix::operator()(int i, int j) const
 {
     return in_band(i, j) ? m_data[index(i, j)] : 0.0;
 }

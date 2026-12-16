@@ -47,7 +47,8 @@ protected:
     ComputationalDomain m_infra;
     std::vector<std::unique_ptr<ParticleSpecies<s_vDim>>> m_particles;
 
-    HamiltonianSplittingTest() : m_infra{Gempic::Test::Utils::get_compdom(0.0, 2 * M_PI, 20, 20, 1)}
+    HamiltonianSplittingTest () :
+        m_infra{Gempic::Test::Utils::get_compdom(0.0, 2 * M_PI, 20, 20, 1)}
     {
         // particle settings
         double charge{1};

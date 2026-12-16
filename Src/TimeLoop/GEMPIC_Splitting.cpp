@@ -22,7 +22,7 @@ void Gempic::TimeLoop::apply_h_j (
     amrex::Array<amrex::ParserExecutor<AMREX_SPACEDIM + 1>, 3> funcBEquilibrium,
     amrex::Real dt)
 {
-    for (amrex::MFIter mfi(J.m_data[xDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(J.m_data[xDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         // Grow box to compute on relevant indices for all components
         amrex::Box const& bx = mfi.growntilebox(1);

@@ -56,7 +56,7 @@ public:
 
     amrex::Vector<amrex::Real> m_bext;
 
-    HypreDKQN_Faraday_CN_Test()
+    HypreDKQN_Faraday_CN_Test ()
     {
         std::string const analyticalRhoe = "-1.0";
         amrex::Array<std::string, 3> analyticalB, analyticalRHSAn, analyticalRHStest,

@@ -191,10 +191,10 @@ private:
         GEMPIC_D_MULT(s_divgradphiBw[xDir], s_divgradphiBw[yDir], s_divgradphiBw[zDir]);
 
 public:
-    QuasineutralSolver(ComputationalDomain infr,
-                       amrex::Real relTol = 1.e-12,
-                       amrex::Real accTol = 1.e-9,
-                       int verbose = 0) :
+    QuasineutralSolver (ComputationalDomain infr,
+                        amrex::Real relTol = 1.e-12,
+                        amrex::Real accTol = 1.e-9,
+                        int verbose = 0) :
         m_infra{infr}, m_relTol{relTol}, m_accTol{accTol}
     {
         m_verbose = std::max(verbose, Gempic::Utils::Verbosity::level());
@@ -246,7 +246,7 @@ public:
         p1.start();
         amrex::HypreSolver<maxStencilSize> hypreSolver(
             idxTypeVector, rhs.m_deRham->get_n_ghost(), m_infra.geometry(), m_infra.m_grid,
-            m_infra.m_distriMap, std::forward<Tmarker> (marker), std::forward<Tfiller>(filler),
+            m_infra.m_distriMap, std::forward<Tmarker>(marker), std::forward<Tfiller>(filler),
             verbose, hypreOptions);
         p1.stop();
 
@@ -1415,7 +1415,7 @@ public:
             for (int ndir = 0; ndir < 3; ndir++)
             {
                 amrex::Real xSum =
-                    x.m_data[ndir].sum_unique(0, false, m_infra.geometry().periodicity());
+                    x.m_data[ndir].sum_unique(0, /*local=*/false, m_infra.geometry().periodicity());
                 amrex::Real ninv = 1.0 / GEMPIC_D_MULT(m_infra.m_nCell[xDir], m_infra.m_nCell[yDir],
                                                        m_infra.m_nCell[zDir]);
                 amrex::Real xSumNinv = xSum * ninv;
@@ -1625,7 +1625,8 @@ public:
         if (m_infra.geometry().isAllPeriodic())
         {
             auto nGhost = x.m_deRham->get_n_ghost();
-            amrex::Real xSum = x.m_data.sum_unique(0, false, m_infra.geometry().periodicity());
+            amrex::Real xSum =
+                x.m_data.sum_unique(0, /*local=*/false, m_infra.geometry().periodicity());
             amrex::Real ninv = 1.0 / GEMPIC_D_MULT(m_infra.m_nCell[xDir], m_infra.m_nCell[yDir],
                                                    m_infra.m_nCell[zDir]);
             amrex::Real xSumNinv = xSum * ninv;
@@ -1854,16 +1855,17 @@ public:
 
             for (int i = 0; i < static_cast<int>(particles.size()); i++)
             {
-                rhoSum[i] = rhoVec[i].m_data.sum_unique(0, false, m_infra.geometry().periodicity());
-                rhoMassSum[i] =
-                    rhoMassVec[i].m_data.sum_unique(0, false, m_infra.geometry().periodicity());
+                rhoSum[i] = rhoVec[i].m_data.sum_unique(0, /*local=*/false,
+                                                        m_infra.geometry().periodicity());
+                rhoMassSum[i] = rhoMassVec[i].m_data.sum_unique(0, /*local=*/false,
+                                                                m_infra.geometry().periodicity());
             }
 
             auto nGhost = J.m_deRham->get_n_ghost();
             for (int ndir = 0; ndir < 3; ndir++)
             {
                 amrex::Real jSum =
-                    J.m_data[ndir].sum_unique(0, false, m_infra.geometry().periodicity());
+                    J.m_data[ndir].sum_unique(0, /*local=*/false, m_infra.geometry().periodicity());
                 amrex::Real jSumNinv = jSum * ninv;
                 J.m_data[ndir].plus(-jSumNinv, nGhost[xDir]);
 

@@ -790,7 +790,7 @@ public:
     virtual amrex::MultiFab& get_temp_primal_three_form() = 0;
     virtual amrex::MultiFab& get_temp_dual_three_form() = 0;
 
-    virtual ~DeRhamComplex() {}
+    virtual ~DeRhamComplex () {}
 
     using Primal0Form = DeRhamField<Grid::primal, Space::node>;
     using Primal1Form = DeRhamField<Grid::primal, Space::edge>;
@@ -1085,9 +1085,12 @@ public:
         {
             // call bcFunc with MultiFab& mf, int icomp, int ncomp, IntVect const& nghost, Real
             // time, int bccomp
-            field.m_bcFuncX->operator()(field.m_data[xDir], 0, 1, m_nGhostRequired, 0., 0);
-            field.m_bcFuncY->operator()(field.m_data[yDir], 0, 1, m_nGhostRequired, 0., 0);
-            field.m_bcFuncZ->operator()(field.m_data[zDir], 0, 1, m_nGhostRequired, 0., 0);
+            field.m_bcFuncX->operator()(field.m_data[xDir], /*icomp=*/0, /*ncomp=*/1,
+                                        m_nGhostRequired, 0., /*bccomp=*/0);
+            field.m_bcFuncY->operator()(field.m_data[yDir], /*icomp=*/0, /*ncomp=*/1,
+                                        m_nGhostRequired, 0., /*bccomp=*/0);
+            field.m_bcFuncZ->operator()(field.m_data[zDir], /*icomp=*/0, /*ncomp=*/1,
+                                        m_nGhostRequired, 0., /*bccomp=*/0);
 
             field.fill_boundary();
         }
@@ -1103,7 +1106,8 @@ public:
             "Gempic::Forms::DeRhamComplex<isZeroOrThreeForm>::apply_bc(field)");
         if (not m_geom.isAllPeriodic())
         {
-            field.m_bcFunc->operator()(field.m_data, 0, 1, m_nGhostRequired, 0., 0);
+            field.m_bcFunc->operator()(field.m_data, /*icomp=*/0, /*ncomp=*/1, m_nGhostRequired, 0.,
+                                       /*bccomp=*/0);
 
             field.fill_boundary();
         }
@@ -1204,7 +1208,7 @@ template <Grid grid, Space space12>
 DeRhamField<grid, space12>::DeRhamField(
     std::shared_ptr<DeRhamComplex> drc,
     amrex::Array<amrex::ParserExecutor<AMREX_SPACEDIM + 1>, 3>& func) :
-    DeRhamField{drc, 1}
+    DeRhamField{drc, /*nVar=*/1}
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isOneOrTwoForm>::DeRhamField(drc,func)");
@@ -1225,9 +1229,9 @@ DeRhamField<grid, space12>::DeRhamField(
 
 template <Grid grid, Space space03>
     requires(is_zero_or_three_form<space03>()) // Ensures that space03 is a zero- or three-form
-inline DeRhamField<grid, space03>::DeRhamField (std::shared_ptr<DeRhamComplex> drc,
+inline DeRhamField<grid, space03>::DeRhamField(std::shared_ptr<DeRhamComplex> drc,
                                                amrex::ParserExecutor<AMREX_SPACEDIM + 1>& func) :
-    DeRhamField{drc, 1}
+    DeRhamField{drc, /*nVar=*/1}
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::DeRhamField(drc,func)");
@@ -1236,7 +1240,7 @@ inline DeRhamField<grid, space03>::DeRhamField (std::shared_ptr<DeRhamComplex> d
 
 template <Grid grid, Space space03>
     requires(is_zero_or_three_form<space03>()) // Ensures that space03 is a zero- or three-form
-inline DeRhamField<grid, space03>::DeRhamField (
+inline DeRhamField<grid, space03>::DeRhamField(
     std::shared_ptr<DeRhamComplex> drc,
     amrex::Vector<amrex::ParserExecutor<AMREX_SPACEDIM + 1>> const& funcs) :
     DeRhamField{drc, static_cast<int>(funcs.size())}
@@ -1255,9 +1259,9 @@ DeRhamField<grid, space>::DeRhamField(std::shared_ptr<DeRhamComplex> drc,
                                       amrex::MultiFab const& mfIn3) :
     DeRhamField{drc, mfIn1.nComp()}
 {
-    m_data[xDir] = amrex::MultiFab(mfIn1, amrex::make_alias, 0, mfIn1.nComp());
-    m_data[yDir] = amrex::MultiFab(mfIn2, amrex::make_alias, 0, mfIn2.nComp());
-    m_data[zDir] = amrex::MultiFab(mfIn3, amrex::make_alias, 0, mfIn3.nComp());
+    m_data[xDir] = amrex::MultiFab(mfIn1, amrex::make_alias, /*scomp=*/0, mfIn1.nComp());
+    m_data[yDir] = amrex::MultiFab(mfIn2, amrex::make_alias, /*scomp=*/0, mfIn2.nComp());
+    m_data[zDir] = amrex::MultiFab(mfIn3, amrex::make_alias, /*scomp=*/0, mfIn3.nComp());
 }
 
 /**
@@ -1271,7 +1275,7 @@ DeRhamField<grid, space>::DeRhamField(std::shared_ptr<DeRhamComplex> drc,
                                       DeRhamField<grid, space> const& src) :
     DeRhamField{drc, src.get_ncomp()}
 {
-    m_data = amrex::MultiFab(src.multi_fab(), amrex::make_alias, 0, src.get_ncomp());
+    m_data = amrex::MultiFab(src.multi_fab(), amrex::make_alias, /*scomp=*/0, src.get_ncomp());
 }
 
 template <Grid grid, Space space>
@@ -1281,9 +1285,12 @@ DeRhamField<grid, space>::DeRhamField(std::shared_ptr<DeRhamComplex> drc,
     DeRhamField{drc,
                 std::array<int, 3>{src.get_ncomp(xDir), src.get_ncomp(yDir), src.get_ncomp(zDir)}}
 {
-    m_data[xDir] = amrex::MultiFab(src.multi_fab(xDir), amrex::make_alias, 0, src.get_ncomp(xDir));
-    m_data[yDir] = amrex::MultiFab(src.multi_fab(yDir), amrex::make_alias, 0, src.get_ncomp(yDir));
-    m_data[zDir] = amrex::MultiFab(src.multi_fab(zDir), amrex::make_alias, 0, src.get_ncomp(zDir));
+    m_data[xDir] =
+        amrex::MultiFab(src.multi_fab(xDir), amrex::make_alias, /*scomp=*/0, src.get_ncomp(xDir));
+    m_data[yDir] =
+        amrex::MultiFab(src.multi_fab(yDir), amrex::make_alias, /*scomp=*/0, src.get_ncomp(yDir));
+    m_data[zDir] =
+        amrex::MultiFab(src.multi_fab(zDir), amrex::make_alias, /*scomp=*/0, src.get_ncomp(zDir));
 }
 
 template <Grid grid, Space space>
@@ -1292,7 +1299,7 @@ DeRhamField<grid, space>::DeRhamField(std::shared_ptr<DeRhamComplex> drc,
                                       amrex::MultiFab const& mfIn) :
     DeRhamField{drc, mfIn.nComp()}
 {
-    m_data = amrex::MultiFab(mfIn, amrex::make_alias, 0, mfIn.nComp());
+    m_data = amrex::MultiFab(mfIn, amrex::make_alias, /*scomp=*/0, mfIn.nComp());
 }
 
 template <Grid grid, Space space>
@@ -1323,7 +1330,7 @@ amrex::IntVect DeRhamField<grid, space>::get_ncells () const
 }
 template <Grid grid, Space space>
     requires(is_zero_or_three_form<space>()) // Ensures that space is a zero- or three-form
-amrex::Geometry const DeRhamField<grid, space>::get_geom() const
+amrex::Geometry const DeRhamField<grid, space>::get_geom () const
 {
     return m_deRham->get_geom();
 }
@@ -1362,7 +1369,7 @@ amrex::IntVect DeRhamField<grid, space>::get_ncells () const
 }
 template <Grid grid, Space space>
     requires(is_one_or_two_form<space>()) // Ensures that space is a one- or two-form
-amrex::Geometry const DeRhamField<grid, space>::get_geom() const
+amrex::Geometry const DeRhamField<grid, space>::get_geom () const
 {
     return m_deRham->get_geom();
 }
@@ -1375,13 +1382,13 @@ amrex::Real DeRhamField<grid, space>::get_scaling (Direction idir) const
 // Synchronization necessary after cpu and gpu particle loops
 template <Grid grid, Space space>
     requires(is_one_or_two_form<space>()) // Ensures that space is a one- or two-form
-inline void DeRhamField<grid, space>::post_particle_loop_sync()
+inline void DeRhamField<grid, space>::post_particle_loop_sync ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isOneOrTwoForm>::post_particle_loop_sync()");
     for (int comp = 0; comp < 3; ++comp)
     {
-        m_data[comp].SumBoundary(0, m_data[comp].nComp(), m_deRham->get_n_ghost(),
+        m_data[comp].SumBoundary(/*scomp=*/0, m_data[comp].nComp(), m_deRham->get_n_ghost(),
                                  amrex::IntVect::Zero, m_deRham->get_periodicity());
         // IMPORTANT: SumBoundary does not guarantee the same order of summation for overlapping
         // degrees of freedom on all contributing boxes. The resulting differences in J are on the
@@ -1395,13 +1402,13 @@ inline void DeRhamField<grid, space>::post_particle_loop_sync()
 
 template <Grid grid, Space space>
     requires(is_one_or_two_form<space>()) // Ensures that space is a one- or two-form
-inline void DeRhamField<grid, space>::post_particle_loop_sync_nowait()
+inline void DeRhamField<grid, space>::post_particle_loop_sync_nowait ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isOneOrTwoForm>::post_particle_loop_sync()");
     for (int comp = 0; comp < 3; ++comp)
     {
-        m_data[comp].SumBoundary_nowait(0, m_data[comp].nComp(), m_deRham->get_n_ghost(),
+        m_data[comp].SumBoundary_nowait(/*scomp=*/0, m_data[comp].nComp(), m_deRham->get_n_ghost(),
                                         amrex::IntVect::Zero, m_deRham->get_periodicity());
         // IMPORTANT: SumBoundary does not guarantee the same order of summation for overlapping
         // degrees of freedom on all contributing boxes. The resulting differences in J are on the
@@ -1415,7 +1422,7 @@ inline void DeRhamField<grid, space>::post_particle_loop_sync_nowait()
 
 template <Grid grid, Space space>
     requires(is_one_or_two_form<space>()) // Ensures that space is a one- or two-form
-inline void DeRhamField<grid, space>::post_particle_loop_sync_finish()
+inline void DeRhamField<grid, space>::post_particle_loop_sync_finish ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isOneOrTwoForm>::post_particle_loop_sync()");
@@ -1434,11 +1441,11 @@ inline void DeRhamField<grid, space>::post_particle_loop_sync_finish()
 
 template <Grid grid, Space space>
     requires(is_zero_or_three_form<space>()) // Ensures that space is a zero- or three-form
-inline void DeRhamField<grid, space>::post_particle_loop_sync()
+inline void DeRhamField<grid, space>::post_particle_loop_sync ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::post_particle_loop_sync()");
-    m_data.SumBoundary(0, m_data.nComp(), m_deRham->get_n_ghost(), amrex::IntVect::Zero,
+    m_data.SumBoundary(/*scomp=*/0, m_data.nComp(), m_deRham->get_n_ghost(), amrex::IntVect::Zero,
                        m_deRham->get_periodicity());
     // See comment on OverrideSync in function for OneOrTwoForm above
     m_data.OverrideSync(m_deRham->get_periodicity());
@@ -1447,12 +1454,12 @@ inline void DeRhamField<grid, space>::post_particle_loop_sync()
 
 template <Grid grid, Space space>
     requires(is_zero_or_three_form<space>()) // Ensures that space is a zero- or three-form
-inline void DeRhamField<grid, space>::post_particle_loop_sync_nowait()
+inline void DeRhamField<grid, space>::post_particle_loop_sync_nowait ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::post_particle_loop_sync()");
-    m_data.SumBoundary_nowait(0, m_data.nComp(), m_deRham->get_n_ghost(), amrex::IntVect::Zero,
-                              m_deRham->get_periodicity());
+    m_data.SumBoundary_nowait(/*scomp=*/0, m_data.nComp(), m_deRham->get_n_ghost(),
+                              amrex::IntVect::Zero, m_deRham->get_periodicity());
     // See comment on OverrideSync in function for OneOrTwoForm above
     m_data.OverrideSync_nowait(m_deRham->get_periodicity());
     fill_boundary_nowait();
@@ -1460,7 +1467,7 @@ inline void DeRhamField<grid, space>::post_particle_loop_sync_nowait()
 
 template <Grid grid, Space space>
     requires(is_zero_or_three_form<space>()) // Ensures that space is a zero- or three-form
-inline void DeRhamField<grid, space>::post_particle_loop_sync_finish()
+inline void DeRhamField<grid, space>::post_particle_loop_sync_finish ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::post_particle_loop_sync()");
@@ -1473,7 +1480,7 @@ inline void DeRhamField<grid, space>::post_particle_loop_sync_finish()
 // FillBoundary of DeRhamFields following the same logic as above
 template <Grid grid, Space space>
     requires(is_one_or_two_form<space>()) // Ensures that space is a one- or two-form
-inline void DeRhamField<grid, space>::fill_boundary()
+inline void DeRhamField<grid, space>::fill_boundary ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isOneOrTwoForm>::fill_boundary()");
@@ -1482,7 +1489,7 @@ inline void DeRhamField<grid, space>::fill_boundary()
 
 template <Grid grid, Space space>
     requires(is_zero_or_three_form<space>()) // Ensures that space is a zero- or three-form
-inline void DeRhamField<grid, space>::fill_boundary()
+inline void DeRhamField<grid, space>::fill_boundary ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::fill_boundary()");
@@ -1492,7 +1499,7 @@ inline void DeRhamField<grid, space>::fill_boundary()
 // FillBoundary_nowait of DeRhamFields following the same logic as above
 template <Grid grid, Space space>
     requires(is_one_or_two_form<space>()) // Ensures that space is a one- or two-form
-inline void DeRhamField<grid, space>::fill_boundary_nowait()
+inline void DeRhamField<grid, space>::fill_boundary_nowait ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isOneOrTwoForm>::fill_boundary_nowait()");
@@ -1501,7 +1508,7 @@ inline void DeRhamField<grid, space>::fill_boundary_nowait()
 
 template <Grid grid, Space space>
     requires(is_zero_or_three_form<space>()) // Ensures that space is a zero- or three-form
-inline void DeRhamField<grid, space>::fill_boundary_nowait()
+inline void DeRhamField<grid, space>::fill_boundary_nowait ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::fill_boundary()");
@@ -1511,7 +1518,7 @@ inline void DeRhamField<grid, space>::fill_boundary_nowait()
 // FillBoundary_finish of DeRhamFields following the same logic as above
 template <Grid grid, Space space>
     requires(is_one_or_two_form<space>()) // Ensures that space is a one- or two-form
-inline void DeRhamField<grid, space>::fill_boundary_finish()
+inline void DeRhamField<grid, space>::fill_boundary_finish ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isOneOrTwoForm>::fill_boundary_finish()");
@@ -1520,7 +1527,7 @@ inline void DeRhamField<grid, space>::fill_boundary_finish()
 
 template <Grid grid, Space space>
     requires(is_zero_or_three_form<space>()) // Ensures that space is a zero- or three-form
-inline void DeRhamField<grid, space>::fill_boundary_finish()
+inline void DeRhamField<grid, space>::fill_boundary_finish ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::fill_boundary_finish()");
@@ -1530,7 +1537,7 @@ inline void DeRhamField<grid, space>::fill_boundary_finish()
 // ApplyBC of DeRhamFields
 template <Grid grid, Space space>
     requires(is_one_or_two_form<space>()) // Ensures that space is a one- or two-form
-inline void DeRhamField<grid, space>::apply_bc()
+inline void DeRhamField<grid, space>::apply_bc ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isOneOrTwoForm>::apply_bc()");
@@ -1539,7 +1546,7 @@ inline void DeRhamField<grid, space>::apply_bc()
 
 template <Grid grid, Space space>
     requires(is_zero_or_three_form<space>()) // Ensures that space is a zero- or three-form
-inline void DeRhamField<grid, space>::apply_bc()
+inline void DeRhamField<grid, space>::apply_bc ()
 {
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::apply_bc()");
@@ -1585,7 +1592,7 @@ inline void DeRhamField<grid, space>::operator*=(amrex::ParserExecutor<AMREX_SPA
 
     for (int comp = 0; comp < 3; ++comp)
     {
-        for (amrex::MFIter mfi(m_data[comp], true); mfi.isValid(); ++mfi)
+        for (amrex::MFIter mfi(m_data[comp], /*do_tiling=*/true); mfi.isValid(); ++mfi)
         {
             amrex::Box const& bx = mfi.tilebox();
             amrex::Array4<amrex::Real> const& form = (m_data[comp])[mfi].array();
@@ -1632,7 +1639,7 @@ inline void DeRhamField<grid, space>::operator*=(amrex::ParserExecutor<AMREX_SPA
 
     int nComps{m_data.nComp()};
 
-    for (amrex::MFIter mfi(m_data, true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(m_data, /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.tilebox();
         amrex::Array4<amrex::Real> const& form = (m_data)[mfi].array();
@@ -1672,7 +1679,7 @@ inline void DeRhamField<grid, space>::operator+=(DeRhamField<grid, space>& form)
     auto nGhost = m_deRham->get_n_ghost();
     for (int comp = 0; comp < 3; ++comp)
     {
-        m_data[comp].plus(form.m_data[comp], 0, m_data[comp].nComp(), nGhost[xDir]);
+        m_data[comp].plus(form.m_data[comp], /*strt_comp=*/0, m_data[comp].nComp(), nGhost[xDir]);
     }
 }
 
@@ -1709,7 +1716,7 @@ inline void DeRhamField<grid, space>::operator+=(DeRhamField<grid, space>& form)
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::operator+=(MultiFab)");
     auto nGhost = m_deRham->get_n_ghost();
-    m_data.plus(form.m_data, 0, m_data.nComp(), nGhost[xDir]);
+    m_data.plus(form.m_data, /*strt_comp=*/0, m_data.nComp(), nGhost[xDir]);
 }
 
 template <Grid grid, Space space>
@@ -1732,7 +1739,7 @@ inline void DeRhamField<grid, space>::operator-=(DeRhamField<grid, space>& form)
     auto nGhost = m_deRham->get_n_ghost();
     for (int comp = 0; comp < 3; ++comp)
     {
-        m_data[comp].minus(form.m_data[comp], 0, m_data[comp].nComp(), nGhost[xDir]);
+        m_data[comp].minus(form.m_data[comp], /*strt_comp=*/0, m_data[comp].nComp(), nGhost[xDir]);
     }
 }
 
@@ -1756,7 +1763,7 @@ inline void DeRhamField<grid, space>::operator-=(DeRhamField<grid, space>& form)
     Kokkos::Profiling::ScopedRegion region(
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::operator-=(MultiFab)");
     auto nGhost = m_deRham->get_n_ghost();
-    m_data.minus(form.m_data, 0, m_data.nComp(), nGhost[xDir]);
+    m_data.minus(form.m_data, /*strt_comp=*/0, m_data.nComp(), nGhost[xDir]);
 }
 
 template <Grid grid, Space space>
@@ -1781,9 +1788,10 @@ inline DeRhamField<grid, space> DeRhamField<grid, space>::operator-(DeRhamField<
 
     for (int comp = 0; comp < 3; ++comp)
     {
-        amrex::Copy(result.m_data[comp], m_data[comp], 0, 0, m_data[comp].nComp(), nGhost);
-        amrex::Subtract(result.m_data[comp], form.m_data[comp], 0, 0, form.m_data[comp].nComp(),
-                        nGhost);
+        amrex::Copy(result.m_data[comp], m_data[comp], /*srccomp=*/0, /*dstcomp=*/0,
+                    m_data[comp].nComp(), nGhost);
+        amrex::Subtract(result.m_data[comp], form.m_data[comp], /*srccomp=*/0, /*dstcomp=*/0,
+                        form.m_data[comp].nComp(), nGhost);
     }
     return result;
 }
@@ -1796,8 +1804,9 @@ inline DeRhamField<grid, space> DeRhamField<grid, space>::operator-(DeRhamField<
         "Gempic::Forms::DeRhamField<isZeroOrThreeForm>::operator-(MultiFab)");
     DeRhamField<grid, space> result(m_deRham);
 
-    amrex::Copy(result.m_data, m_data, 0, 0, m_data.nComp(), 0);
-    amrex::Subtract(result.m_data, form.m_data, 0, 0, form.m_data.nComp(), 0);
+    amrex::Copy(result.m_data, m_data, /*srccomp=*/0, /*dstcomp=*/0, m_data.nComp(), /*nghost=*/0);
+    amrex::Subtract(result.m_data, form.m_data, /*srccomp=*/0, /*dstcomp=*/0, form.m_data.nComp(),
+                    /*nghost=*/0);
 
     return result;
 }
@@ -1806,7 +1815,7 @@ inline DeRhamField<grid, space> DeRhamField<grid, space>::operator-(DeRhamField<
 
 template <Grid grid, Space space12>
     requires(is_one_or_two_form<space12>()) // Ensures that space12 is a one- or two-form
-DeRhamComplex const& DeRhamField<grid, space12>::get_de_rham() const
+DeRhamComplex const& DeRhamField<grid, space12>::get_de_rham () const
 {
     if (!m_deRham)
     {
@@ -1816,7 +1825,7 @@ DeRhamComplex const& DeRhamField<grid, space12>::get_de_rham() const
 }
 template <Grid grid, Space space03>
     requires(is_zero_or_three_form<space03>()) // Ensures that space03 is a zero- or three-form
-DeRhamComplex const& DeRhamField<grid, space03>::get_de_rham() const
+DeRhamComplex const& DeRhamField<grid, space03>::get_de_rham () const
 {
     if (!m_deRham)
     {
@@ -1827,7 +1836,7 @@ DeRhamComplex const& DeRhamField<grid, space03>::get_de_rham() const
 
 template <Grid grid, Space space12>
     requires(is_one_or_two_form<space12>()) // Ensures that space12 is a one- or two-form
-amrex::MultiFab const& DeRhamField<grid, space12>::multi_fab(Direction dir) const
+amrex::MultiFab const& DeRhamField<grid, space12>::multi_fab (Direction dir) const
 {
     return m_data[dir];
 }
@@ -1839,7 +1848,7 @@ amrex::MultiFab& DeRhamField<grid, space12>::multi_fab (Direction dir)
 }
 template <Grid grid, Space space03>
     requires(is_zero_or_three_form<space03>()) // Ensures that space03 is a zero- or three-form
-amrex::MultiFab const& DeRhamField<grid, space03>::multi_fab() const
+amrex::MultiFab const& DeRhamField<grid, space03>::multi_fab () const
 {
     return m_data;
 }

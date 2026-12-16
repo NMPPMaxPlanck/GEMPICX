@@ -20,24 +20,24 @@ using ::testing::Mock;
 namespace
 {
 /**
- * @brief Provide mocks for the initBSplinesAtPositions and evalBSpline methods
+ * @brief Provide mocks for the init_b_splines_at_positions and eval_b_spline methods
  */
 template <int degX, int degY, int degZ>
 class MockSpline : public ParticleMeshCoupling::SplineBase<degX, degY, degZ>
 {
 public:
-    MockSpline(amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const& position,
-               amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const& plo,
-               amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const& dxInverse) :
+    MockSpline (amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const& position,
+                amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const& plo,
+                amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const& dxInverse) :
         ParticleMeshCoupling::SplineBase<degX, degY, degZ>(position, plo, dxInverse)
     {
     }
 
     MOCK_METHOD(amrex::Real,
-                initBSplinesAtPositions,
+                init_b_splines_at_positions,
                 ((amrex::Real position), (amrex::Real plo), (amrex::Real dxInverse)));
 
-    MOCK_METHOD(amrex::Real, evalBSpline, ((int i), (int j), (int k)));
+    MOCK_METHOD(amrex::Real, eval_b_spline, ((int i), (int j), (int k)));
 };
 
 /* Initialize the infrastructure */
@@ -71,7 +71,7 @@ protected:
     ComputationalDomain m_infra;
     std::vector<std::unique_ptr<ParticleSpecies<s_vDim>>> m_particles;
 
-    SplineBaseTest() :
+    SplineBaseTest () :
         m_infra{get_compdom(amrex::IntVect{AMREX_D_DECL(10, 10, 10)},
                             amrex::IntVect{AMREX_D_DECL(10, 10, 10)})}
     {
@@ -115,7 +115,7 @@ protected:
     ComputationalDomain m_infra;
     std::vector<std::unique_ptr<ParticleSpecies<s_vDim>>> m_particles;
 
-    SplineBaseTestCustomInfrastructure() :
+    SplineBaseTestCustomInfrastructure () :
         m_infra{get_compdom(amrex::IntVect{AMREX_D_DECL(10, 10, 10)},
                             amrex::IntVect{AMREX_D_DECL(10, 10, 10)})}
     {
@@ -230,7 +230,7 @@ TEST_F(SplineBaseTestCustomInfrastructure, SplineConstructorScalingTest)
     ASSERT_TRUE(particleLoopRun);
 }
 /**
- * @brief Test the initBSplinesAtPositions method
+ * @brief Test the init_b_splines_at_positions method
  * @details Verify values for different degrees and positions
  */
 TEST_F(SplineBaseTest, SplineInitBSplinesAtPositionsTest)
@@ -300,9 +300,9 @@ TEST_F(SplineBaseTest, SplineUpdate1DSplinesTest)
         MockSpline<s_degX, s_degY, s_degZ> spline(position, m_infra.geometry().ProbLoArray(),
                                                   m_infra.geometry().InvCellSizeArray());
 
-        EXPECT_CALL(spline, initBSplinesAtPositions(1, 1, 1)).WillOnce(::testing::Return(1));
+        EXPECT_CALL(spline, init_b_splines_at_positions(1, 1, 1)).WillOnce(::testing::Return(1));
 
-        amrex::Real result = spline.initBSplinesAtPositions(1, 1, 1);
+        amrex::Real result = spline.init_b_splines_at_positions(1, 1, 1);
         spline.template update_1d_splines<xDir>(1, 1, 1);
 
         EXPECT_EQ(1., result);
@@ -314,7 +314,7 @@ TEST_F(SplineBaseTest, SplineUpdate1DSplinesTest)
 }
 
 /**
- * @brief Test the evalBSpline method
+ * @brief Test the eval_b_spline method
  * @details Verify that sCoeff's get assigned the correct values
  */
 TEST_F(SplineBaseTest, SplineEvalBSplineTest)

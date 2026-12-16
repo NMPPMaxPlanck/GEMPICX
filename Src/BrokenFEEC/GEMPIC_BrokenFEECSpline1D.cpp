@@ -28,7 +28,7 @@ auto const& values_of (NValues const& valuesN, DValues const& valuesD)
 }
 } // namespace
 
-amrex::Real MassWeight::operator ()(amrex::Real xi) const
+amrex::Real MassWeight::operator()(amrex::Real xi) const
 {
     switch (m_power)
     {
@@ -41,7 +41,7 @@ amrex::Real MassWeight::operator ()(amrex::Real xi) const
     }
 }
 
-SplineComplex1D::SplineComplex1D(int nCells, int degree) : m_nCells{nCells}, m_degree{degree}
+SplineComplex1D::SplineComplex1D (int nCells, int degree) : m_nCells{nCells}, m_degree{degree}
 {
     GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(nCells >= 1, "SplineComplex1D: nCells must be >= 1");
     Impl::dispatch_degree(degree, [&]<int p>() { assemble_projections<p>(); });

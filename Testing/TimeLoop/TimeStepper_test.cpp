@@ -28,7 +28,7 @@ private:
     RealValue m_sum;
 
 public:
-    HarmonicSeries() : Gempic::TimeStepper() { m_sum.set(0); }
+    HarmonicSeries () : Gempic::TimeStepper() { m_sum.set(0); }
     int initialize() override;
     int generate_initial_condition() override;
     int step() override;

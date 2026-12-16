@@ -55,7 +55,7 @@ protected:
     ComputationalDomain m_infra;
 
     // Cells of size 1x1x1
-    BoundaryConditionTest() : m_infra{Gempic::Test::Utils::get_compdom(0.0, 3.0, 3, 10, 0)}
+    BoundaryConditionTest () : m_infra{Gempic::Test::Utils::get_compdom(0.0, 3.0, 3, 10, 0)}
     {
         amrex::Vector<std::string> const bcVec(6, "PerfectlyConducting");
         // Not checking particles

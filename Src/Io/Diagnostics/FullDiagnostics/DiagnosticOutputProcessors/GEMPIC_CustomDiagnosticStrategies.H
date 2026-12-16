@@ -56,7 +56,7 @@ std::unique_ptr<ComputeDiagOutputProcessor> dynamic_convert (Io::AnyFieldPtr con
 template <typename T>
 struct OwningModel
 {
-    OwningModel(T object) : m_object{std::move(object)} {}
+    OwningModel (T object) : m_object{std::move(object)} {}
 
     void operator()(amrex::Box const& bx,
                     amrex::Array4<amrex::Real> dst,
@@ -112,7 +112,7 @@ public:
     {
     }
 
-    CustomOperatorType(CustomOperatorType const& other) :
+    CustomOperatorType (CustomOperatorType const& other) :
         m_pimpl(other.m_clone(other.m_pimpl.get()), other.m_pimpl.get_deleter()),
         m_calc(other.m_calc),
         m_clone(other.m_clone)

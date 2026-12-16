@@ -33,13 +33,13 @@ namespace GempicTests
 class AmrexTestEnv : public ::testing::Environment
 {
 public:
-    AmrexTestEnv(int& argc, char**& argv) : m_argc(argc), m_argv(argv) {}
+    AmrexTestEnv (int& argc, char**& argv) : m_argc(argc), m_argv(argv) {}
 
     ~AmrexTestEnv() override = default;
 
     void SetUp () override
     {
-        amrex::Initialize(m_argc, m_argv, true, MPI_COMM_WORLD,
+        amrex::Initialize(m_argc, m_argv, /*build_parm_parse=*/true, MPI_COMM_WORLD,
                           [] ()
                           {
                               amrex::ParmParse pp("amrex");
@@ -102,7 +102,7 @@ protected:
 class AmrexTestIsolation : public testing::EmptyTestEventListener
 {
 public:
-    AmrexTestIsolation()
+    AmrexTestIsolation ()
     {
         amrex::ParmParse pp("utest");
         pp.query("keepParameters", m_keepParameters);

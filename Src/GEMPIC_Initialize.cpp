@@ -67,7 +67,7 @@ void initialize (int argc, char* argv[])
 {
     // Pass all arguments explicitly: with amrex::Initialize(argc, argv, func) the function
     // pointer converts to `bool build_parm_parse` and func is never called.
-    amrex::Initialize(argc, argv, true, MPI_COMM_WORLD,
+    amrex::Initialize(argc, argv, /*build_parm_parse=*/true, MPI_COMM_WORLD,
                       Gempic::Impl::overwrite_amrex_parser_defaults);
     Kokkos::initialize(argc, argv);
     Impl::set_amrex_external_stream();

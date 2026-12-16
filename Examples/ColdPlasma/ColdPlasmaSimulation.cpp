@@ -102,7 +102,7 @@ int main (int argc, char* argv[])
             std::normal_distribution<> norm01(0, 1);
 
             int comp = 2; //noise only in z-component
-            for (amrex::MFIter mfi(E.m_data[comp], true); mfi.isValid(); ++mfi)
+            for (amrex::MFIter mfi(E.m_data[comp], /*do_tiling=*/true); mfi.isValid(); ++mfi)
             {
                 amrex::Box const& bx = mfi.tilebox();
                 amrex::IntVect lo = {bx.smallEnd()};

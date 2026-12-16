@@ -34,7 +34,7 @@ Run `python3 scripts/sanitize_with_python.py` (clang-format + clang-tidy; `-form
 clang-format only) after staging. It uses the most recently configured build
 (`scripts/build_dir.txt`), so configure a CPU 3D build last: clang-tidy cannot use the compile
 commands of a GPU build, and 3D-only code is only checked in 3D.
-CI uses clang-format/clang-tidy 18; other versions can produce a different diff. The
+CI uses clang-format/clang-tidy 21 (from apt.llvm.org); the sanitizer requires this version. The
 merge-request CI job fails on any diff it produces, and on new compiler warnings. Full rules:
 `doc/latex/CodeStyle.tex`.
 

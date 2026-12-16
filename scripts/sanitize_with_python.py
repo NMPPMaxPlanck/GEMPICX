@@ -6,7 +6,9 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
+import tempfile
 import warnings
 import signal
 
@@ -137,37 +139,23 @@ def execute_git_mv(source, destination, forceMove=False):
         
     return msg, removedDir
 
-def correct_in_files(oldPattern, newPattern, fileList, linenums=[]):
+def correct_in_files(oldPattern, newPattern, fileList):
     """
     Converts occurrences of oldPattern in a given file (list) into newPattern.
-    linenums marks the line number(s) to be checked if present. Otherwise, all lines are checked.
     """
     if isinstance(oldPattern, str):
         oldPattern = re.compile(oldPattern)
     if isinstance(fileList, str) or isinstance(fileList, pathlib.Path):
         fileList = [pathlib.Path(fileList).resolve()]
-    if linenums:
-        if not isinstance(linenums, list):
-            linenums = [linenums]
-        linenums = [number if isinstance(number, int) else int(number) for number in linenums]
 
     with fileinput.input(files=fileList, inplace=True) as input:
-        if linenums:
-            for line in input:
-                if fileinput.lineno() in linenums:
-                    changedLine = re.sub(oldPattern, newPattern, line)
-                    print(changedLine, end='')
-                else:
-                    print(line, end='')
-        else:
-            for line in input:
-                changedLine = re.sub(oldPattern, newPattern, line)
-                print(changedLine, end='')
+        for line in input:
+            changedLine = re.sub(oldPattern, newPattern, line)
+            print(changedLine, end='')
 
 def find_files(globPatterns, folders=['Src', 'Testing', 'Examples'], searchMainDir=True) -> list[pathlib.Path]:
     """
     Searches folders recursively for files matching one or more glob patterns.
-    Calls correct_in_file to replace oldPattern with newPattern.
     If searchMainDir is True, also searches the main directory non-recursively.
     """
     if isinstance(globPatterns, str):
@@ -386,39 +374,37 @@ def undo_exclude_subproject_clang_tools(changedFileList, originalNameList):
         changedFileList.pop()
         originalNameList.pop()
 
-def clang_version_is_ok(tidyOrFormat: str, minVersion=14, maxVersion=18) -> tuple[bool, str]:
-    """
-    Checks if Clang-Tidy or Clang-Format is
-    A) Available
-    B) An acceptable version
+# The LLVM version of clang-tidy and clang-format used in CI. Other versions format and fix differently.
+CLANG_VERSION = 21
 
-    Returns a tuple of
-    (acceptable version found, optional version string)
-    """
-    try:
-        output=subprocess.run(f"clang-{tidyOrFormat} --version", shell=True, capture_output=True, text=True)
-        if output.stdout:
-            version=int(re.sub(r'^.*?version (\d+)\.\d+\..*$', r'\g<1>', output.stdout.replace('\n','')))
-        else:
-            raise FileNotFoundError
-        if minVersion <= version <= maxVersion:
-            return True, ""
-        else:
-            msg=f'clang-{tidyOrFormat} version is {version}, but accepted versions are {minVersion}-{maxVersion}. Skipping run.'
-    except FileNotFoundError:
-        msg=f'clang-{tidyOrFormat} was not found. Did you install it?'
+def has_clang_version(path: str) -> bool:
+    output = subprocess.run(f'"{path}" --version', shell=True, capture_output=True, text=True)
+    return f'version {CLANG_VERSION}.' in output.stdout
 
-    for version in range(maxVersion, minVersion - 1, -1):
-        try:
-            output=subprocess.run(f"clang-{tidyOrFormat}-{version} --help", shell=True, capture_output=True, text=True)
-            if output.stderr:
-                continue
-            return True, f"-{version}"
-        except (FileNotFoundError):
-            continue
-        
-    warnings.warn(msg)
-    return False, ""
+def find_clang_tool(name: str, given: str = None, nextTo: str = None, checkVersion: bool = True) -> str:
+    """
+    Full path of the clang tool 'name' of version CLANG_VERSION. If 'given' (-clang-tidy-binary,
+    -clang-format-binary), only that binary is accepted. Otherwise looks next to 'nextTo' (the
+    clang-tidy found, e.g. in /usr/lib/llvm-21/bin), then for name-21 and name on the PATH.
+    run-clang-tidy has no --version, so its version is not checked (checkVersion=False).
+    Exits with an error if no fitting tool is found.
+    """
+    if given:
+        candidates = [given]
+    else:
+        candidates = [str(pathlib.Path(nextTo).resolve().parent / name)] if nextTo else []
+        candidates += [f'{name}-{CLANG_VERSION}', name]
+    for candidate in candidates:
+        path = shutil.which(candidate)
+        if path and (not checkVersion or has_clang_version(path)):
+            return path
+    if given:
+        problem = f"{given} is not {name} {CLANG_VERSION}" if shutil.which(given) else f"{given} not found"
+    elif nextTo:
+        problem = f"{name} {CLANG_VERSION} not found next to {nextTo} or on the PATH"
+    else:
+        problem = f"{name} {CLANG_VERSION} not found on the PATH (use -{name}-binary to give its path)"
+    raise SystemExit(f"Error: {problem}. The sanitizer requires clang-tidy and clang-format {CLANG_VERSION}, as used in CI.")
 
 def read_build_info() -> tuple[pathlib.Path, str]:
     """
@@ -479,99 +465,111 @@ def get_header_filter(folders) -> str:
     filters = [str(pathlib.Path(folder).resolve()) for folder in folders]
     return "'(" + r"/.*|".join(filters) + r"/.*)\.H$'"
 
-def parse_git_word_diff(gitDiffOut, word='', change=''):
-    """
-    Reads a git diff --word-diff, trying to find places where 'word' was removed/added
-    yields tuples of (filename, lineNumbers)
-    """
-    if not word or not change:
-        warnings.warn("keyword arguments 'word' and 'change' MUST be passed to parse_git_word_diff")
-        return
-    if change=='removed' or change=='-':
-        keyword = '-' + word
-    elif change=='added' or change=='+':
-        keyword = '+' + word
-    else:
-        warnings.warn(f"Unrecognised 'change' argument, '{change}'")
-        return
-
-    lineNumbersToCorrect = []
-    for line in gitDiffOut.stdout.split('\n'):
-        if line.startswith('+++'): # starting new file
-            if lineNumbersToCorrect: # yield changes (if any) for previous file
-                yield file, lineNumbersToCorrect
-                lineNumbersToCorrect = []
-            file = pathlib.Path(line.split('+++ ')[-1])
-        elif line.startswith('@@'): # the line numbers of a change
-            lineNumStr = line.split(' +')[1].split(' @')[0] # get line number(s)
-            if ',' in lineNumStr: # several lines
-                start, length = lineNumStr.split(',')
-                lineNumbers = list(range(int(start), int(length)))
-            else: # one line
-                lineNumbers = [int(lineNumStr)]
-        elif line.startswith(keyword): # The change we're actually looking for
-            lineNumbersToCorrect += lineNumbers
-    if lineNumbersToCorrect: # yield changes (if any) for last file
-        yield file, lineNumbersToCorrect
-
-def fix_destroyed_lambda_captures():
-    """
-    Fix the destroyed lambda captures
-    Clang-tidy has the unfortunate side effect that lambdas containing variables whose names are fixed have their capture sections destroyed.
-      [=] (...) { return 2*bad_variable; } -> [badVariable] (...) { return 2 * badVariable; }
-    This undoes the change for AMREX_GPU lambdas.
-    Use git diff --cached for staged changes
-    """
-    gitDiffOut = subprocess.run(r'git diff -S"\[=\]" --pickaxe-regex --no-prefix --word-diff-regex="\[=\]" --word-diff=porcelain -I"=[^\]]" -U0', shell=True, capture_output=True, text=True)
-    # Finds every instance where '[=]' was removed
-    for file, lineNumbers in parse_git_word_diff(gitDiffOut, word='[=]', change='removed'):
-        correct_in_files(r'\[[^\]]*\] AMREX_GPU', '[=] AMREX_GPU', file, linenums=lineNumbers)
-
 def restore_compile_commands(buildDir: pathlib.Path):
     compileCommandsFile = buildDir / 'compile_commands.json'
     compileCommandsFile.with_stem('_full_compile_commands').replace(compileCommandsFile)
 
-def gempic_run_clang_tidy(folders):
+# Argument comments added by the sanitizer: all bool literal arguments, and integer literal
+# arguments of component and ghost cell parameters (mostly of AMReX functions), e.g.
+# amrex::MultiFab::Copy(dst, src, /*srccomp=*/0, /*dstcomp=*/0, /*numcomp=*/1, /*nghost=*/0).
+# Clang-Tidy proposes a comment for every bool and integer literal argument, and
+# drop_unwanted_argument_comments() keeps only these. bugprone-argument-comment (.clang-tidy)
+# then checks that existing comments match the parameter names.
+# Components: scomp, dstComp, num_comp, ... but not comp (often a direction).
+# Ghost cells: nghost, nGhost, src_nghost, ngrow, nGrow, ... but not growDir.
+ARGUMENT_COMMENT_PARAMETERS = re.compile(r'[A-Za-z_]+[Cc]omps?|.*n_?[Gg]host.*|.*n_?[Gg]row.*|n[Vv]ar')
+
+def write_sanitizer_tidy_config(buildDir: pathlib.Path) -> pathlib.Path:
     """
-    Run Clang-Tidy and fix the mistakes introduced thereby.
+    .clang-tidy plus the options that make bugprone-argument-comment propose comments for bool and
+    integer literal arguments. Not set in .clang-tidy itself, where editors would show a warning for
+    every integer literal argument. Relies on CheckOptions being the last entry of .clang-tidy.
+    """
+    config = pathlib.Path('.clang-tidy').read_text().rstrip('\n')
+    config += '\n  - { key: bugprone-argument-comment.CommentBoolLiterals, value: true }'
+    config += '\n  - { key: bugprone-argument-comment.CommentIntegerLiterals, value: true }\n'
+    configFile = buildDir / 'sanitizerClangTidy.yaml'
+    configFile.write_text(config)
+    return configFile
+
+def drop_unwanted_argument_comments(fixesDir: pathlib.Path, yaml):
+    """
+    Removes the proposed argument comments for integer literals of parameters not matching
+    ARGUMENT_COMMENT_PARAMETERS from the fixes exported by Clang-Tidy (one yaml file per translation
+    unit). Comments for bool literals are kept. 'yaml' is the PyYAML module.
+    """
+    missingComment = re.compile(r"argument comment missing for literal argument '(\w+)'")
+    sources = {}
+
+    def is_wanted(diagnostic: dict) -> bool:
+        message = diagnostic['DiagnosticMessage']
+        match = missingComment.match(message['Message'])
+        if not match:  # other checks, and argument comments not matching the parameter name
+            return True
+        path, offset = message['FilePath'], message['FileOffset']
+        if path not in sources:
+            sources[path] = pathlib.Path(path).read_bytes()
+        isBoolLiteral = re.match(rb'(true|false)\b', sources[path][offset:offset + 6])
+        return bool(isBoolLiteral) or bool(ARGUMENT_COMMENT_PARAMETERS.fullmatch(match[1]))
+
+    for fixesFile in fixesDir.glob('*.yaml'):
+        fixes = yaml.safe_load(fixesFile.read_text())
+        if not fixes:  # clang-tidy writes an empty file for a translation unit without fixes
+            continue
+        fixes['Diagnostics'] = [diagnostic for diagnostic in fixes['Diagnostics'] if is_wanted(diagnostic)]
+        fixesFile.write_text(yaml.safe_dump(fixes))
+
+def gempic_run_clang_tidy(folders, clangTidy: str, runClangTidy: str, clangApplyReplacements: str):
+    """
+    Run Clang-Tidy and apply its fixes.
     Uses the compile_commands.json in the build directory to look for targets,
     and folders to exclude translation units not inside these folders.
     The compile_commands.json file, as well as the scripts/build_dir.txt file
     pointing to it, are created at cmake configuration time.
+    The fixes are exported (one file per translation unit, which needs run-clang-tidy 18 or later),
+    filtered by drop_unwanted_argument_comments() and then applied with clang-apply-replacements,
+    which also removes the duplicate fixes in headers included by several translation units.
     """
-    clangVersionIsOkay, versionString = clang_version_is_ok('tidy')
-    if not clangVersionIsOkay:
-        return
-
+    try:  # needed to filter the fixes
+        import yaml
+    except ImportError:
+        raise SystemExit("Error: Clang-Tidy in the sanitizer requires PyYAML (pip install pyyaml, or the "
+                         "python3-yaml package of the system).")
     buildDir, includeLibs = read_build_info()
-    
+
     curate_compile_commands(buildDir, folders)
 
     headerFilter = get_header_filter(folders)
-    commandStr = f'run-clang-tidy{versionString} -quiet {includeLibs} -fix -p {str(buildDir)} -header-filter {headerFilter}'
-
     print("Running Clang-Tidy ...")
     try:
-        # Run Clang-Tidy on all files in folders
-        # Start separate process because run-clang-tidy kills the entire process tree
-        try: # Windows?
-            clangTidyOut = subprocess.run(commandStr, shell=True, capture_output=True, text=True, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
-        except AttributeError: # Unrecognised command, meaning we're most likely on a POSIX system
-            try: # POSIX
-                clangTidyOut = subprocess.run(commandStr, shell=True, start_new_session=True, capture_output=True, text=True)
-            except TypeError:
-                warnings.warn("Interruptible Clang-tidy execution not possible -- don't try to interrupt ... ")
-                clangTidyOut = subprocess.run(commandStr, shell=True, capture_output=True, text=True)
-        outfile = buildDir / 'tidyOutput.out'
-        with open(outfile, 'w') as file:
-            file.write(clangTidyOut.stdout)
-        if clangTidyOut.returncode == 0:
+        # The fixes go to an empty temporary directory, which is deleted afterwards (also after an error)
+        with tempfile.TemporaryDirectory(dir=buildDir) as tmpDir:
+            fixesDir = pathlib.Path(tmpDir)
+            commandStr = (f'"{runClangTidy}" -clang-tidy-binary "{clangTidy}" -quiet {includeLibs} '
+                          f'-config-file "{write_sanitizer_tidy_config(buildDir)}" -export-fixes "{fixesDir}" '
+                          f'-p {str(buildDir)} -header-filter {headerFilter}')
+            # Run Clang-Tidy on all files in folders
+            # Start separate process because run-clang-tidy kills the entire process tree
+            try: # Windows?
+                clangTidyOut = subprocess.run(commandStr, shell=True, capture_output=True, text=True, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+            except AttributeError: # Unrecognised command, meaning we're most likely on a POSIX system
+                try: # POSIX
+                    clangTidyOut = subprocess.run(commandStr, shell=True, start_new_session=True, capture_output=True, text=True)
+                except TypeError:
+                    warnings.warn("Interruptible Clang-tidy execution not possible -- don't try to interrupt ... ")
+                    clangTidyOut = subprocess.run(commandStr, shell=True, capture_output=True, text=True)
+            outfile = buildDir / 'tidyOutput.out'
+            with open(outfile, 'w') as file:
+                file.write(clangTidyOut.stdout)
+            if clangTidyOut.returncode != 0:
+                # Fail (in CI too): without fixes applied, the code would look clean
+                print(clangTidyOut.stderr)
+                raise SystemExit(f"Error: Clang-Tidy failed, see the messages above and '{str(outfile)}'.")
             print(f"Clang-Tidy ran succesfully. See '{str(outfile)}' for the output.")
-            fix_destroyed_lambda_captures()
-        else:
-            warnings.warn(f"Clang-Tidy failed with the message:\n{clangTidyOut.stderr}\nSee '{str(outfile)}' for the output.")
-    except (FileNotFoundError):
-        warnings.warn("clang-tidy-run not found! Did you install Clang-Tidy?")
+            drop_unwanted_argument_comments(fixesDir, yaml)
+            applyOut = subprocess.run(f'"{clangApplyReplacements}" "{fixesDir}"', shell=True, capture_output=True, text=True)
+            if applyOut.returncode != 0:
+                raise SystemExit(f"Error: clang-apply-replacements failed:\n{applyOut.stderr}")
     finally:
         restore_compile_commands(buildDir)
 
@@ -586,64 +584,20 @@ def fix_includes(file):
     correct_in_files('(^#include )"([^"]*)"', r'\1<\2>', file)
     correct_in_files(r'(^#include )<([^>]*GEMPIC[_X][^>]*\.H)>', r'\1"\2"', file)
 
-def fix_lambda_brackets(file):
-    r"""
-    This is a hotfix to a bug in Clang-Format around the formatting of lambdas inside function calls.
-    This _sometimes_ happens, and it's difficult to say when:
-    function(..., [whatever] (...)     ->    function(..., [whatever] (...) {
-    {                                  ->    
-    The hotfix (re-)introduces the correct formatting.
-    
-    The simplified call without possibility of (one level of) nested (...) inside lambda arguments is:
-    sed -Ei 's#^((\s*)\[[^\)]*\)+) \{#\1\n\2{#' $file
-    The more complicated version is needed for cases such as
-    function(..., [whatever] (..., AMREX_D_DECL(x, y, z), ...) {
-    
-              space '[  ... (' >= 0 nested '(...)' pairs (one level of nesting only) '...) {'
+def gempic_run_clang_format(folders, clangFormat: str):
     """
-    correct_in_files(r'^((\s*)\[[^(]*\(([^)({]*\([^()]*\))*[^(){]*\)) \{$', r'\1\n\2{', file)
-
-def fix_scoped_definition_spacing(file):
+    Run Clang-Format, after fixing the include style.
     """
-    Yet another hotfix to the bug that Clang-Format doesn't recognize scoped function definitions and thus removes the spaceBeforeParens.
-    The fix accidentally adds a space to multiline scoped function declarations, i.e.
-    void nameSpaceName::fnc (..., ..., ...,
-                             ...);
-    which are, however, rare enough as to be ignored here.
-    """
-    
-    #            _return type_  _class/namespace_::_funcName_ _args_
-    correct_in_files(r'^(\s*[^ =\(\)/]{1,} \w*(::\w*){1,})(\([^;]*)$', r'\1 \3', file)
-    # Template specification declarations:
-    #                                  void className<tVar1, tVar2>::fnc(...
-    correct_in_files(r'^(\s*[^ =\(\)/]{1,} \w*(<(\w|[, :])*>{1,})?(::\w*(<(\w|[, :])*>{1,})?){1,})(\([^;]*)$', r'\1 \7', file)
-        
-def fix_empty_definition_spacing(file):
-    """
-    Yet another hotfix to the bug that Clang-Format <18 removes the space betwen ) and {}.
-    """
-    # adds a space between all '){' pairs
-    correct_in_files(r'\){', r') {', file)
-
-def gempic_run_clang_format(folders):
-    """
-    Run Clang-Format and fix the mistakes introduced thereby.
-    """
-    clangVersionIsOkay, versionString = clang_version_is_ok('format')
-    if not clangVersionIsOkay:
-        return
-
     print("Running Clang-Format ... ", end='')
+    failedFiles = []
     for file in find_files(["*.cpp", "*.H", "*.H.in"], folders=folders):
         fix_includes(file)
-        clangFormatOut = subprocess.run(f'clang-format{versionString} -i -style=file {file}', shell=True, capture_output=True, text=True)
-
-        if clangFormatOut.returncode == 0:
-            fix_lambda_brackets(file)
-            fix_scoped_definition_spacing(file)
-            fix_empty_definition_spacing(file)
-        else:
+        clangFormatOut = subprocess.run(f'"{clangFormat}" -i -style=file {file}', shell=True, capture_output=True, text=True)
+        if clangFormatOut.returncode != 0:
             warnings.warn(clangFormatOut.stderr)
+            failedFiles.append(str(file))
+    if failedFiles:
+        raise SystemExit("Error: Clang-Format failed for " + ", ".join(failedFiles))
     print("done.")
 
 def interrupt_handler(signum, frame):
@@ -654,8 +608,8 @@ def interrupt_handler(signum, frame):
 
 def main():
     parser=argparse.ArgumentParser(description="Cleanup script for GEMPIC that should be "
-                                   "independent of OS. Requires (run-)clang-tidy and clang-format"
-                                   "in path as well as Python 3.7+.")
+                                   f"independent of OS. Requires (run-)clang-tidy and clang-format {CLANG_VERSION} "
+                                   "in path as well as Python 3.9+.")
     parser.add_argument('-forcemove', '-force-move', '--forceMove', action='store_true',
                         help='Git add files or create fake files to facilitate git move when fixing'
                         ' folder and file syntax. Fake files are automatically removed again.')
@@ -665,11 +619,21 @@ def main():
                         help='Add folders to sanitize, extending the list of folders')
     parser.add_argument('-format', '-format-only', '--formatOnly', action='store_true',
                         help='Run only clang-format, not clang-tidy')
+    parser.add_argument('-clang-tidy-binary', '--clang-tidy-binary', dest='clangTidyBinary', metavar='PATH',
+                        help=f'clang-tidy {CLANG_VERSION} to use (default: clang-tidy-{CLANG_VERSION} or clang-tidy on the PATH)')
+    parser.add_argument('-clang-format-binary', '--clang-format-binary', dest='clangFormatBinary', metavar='PATH',
+                        help=f'clang-format {CLANG_VERSION} to use (default: clang-format-{CLANG_VERSION} or clang-format on the PATH)')
     args = parser.parse_args()
 
     initDir = pathlib.Path.cwd().resolve()
     if (initDir.stem == 'scripts'):
         os.chdir('..')
+    # Find the tools before changing anything (exits if they are missing)
+    clangFormat = find_clang_tool('clang-format', args.clangFormatBinary)
+    if not args.formatOnly:
+        clangTidy = find_clang_tool('clang-tidy', args.clangTidyBinary)
+        runClangTidy = find_clang_tool('run-clang-tidy', nextTo=clangTidy, checkVersion=False)
+        clangApplyReplacements = find_clang_tool('clang-apply-replacements', nextTo=clangTidy)
     originalNames, changedFiles = exclude_subproject_clang_tools('third_party')
     try:
         if not args.formatOnly:
@@ -679,9 +643,9 @@ def main():
             fix_folders_syntax(args.folders, args.forceMove)
             fix_files_syntax(args.folders, args.forceMove)
 
-            gempic_run_clang_tidy(args.folders)
-            
-        gempic_run_clang_format(args.folders)
+            gempic_run_clang_tidy(args.folders, clangTidy, runClangTidy, clangApplyReplacements)
+
+        gempic_run_clang_format(args.folders, clangFormat)
     except KeyboardInterrupt:
         print(" -- Script interrupted. Cleaning up ... ", end='')
     finally:

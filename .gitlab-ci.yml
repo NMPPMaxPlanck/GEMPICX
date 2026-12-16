@@ -319,7 +319,7 @@ build-test_mac_3D:
 
 # Test that merge requests are "clean", i.e. with the proper style
 style-test_cpu_3D:
-  image: debian:stable-slim
+  image: debian:trixie-slim # apt.llvm.org packages are per Debian release
   tags:
     - cpu
   stage: test
@@ -329,12 +329,17 @@ style-test_cpu_3D:
     - !reference [default,before_script]
     - start_details environment "Setup environment"
     - apt update
-    - apt install -y git cmake clang-18 libopenmpi-dev libhdf5-openmpi-dev libfftw3-dev clang-tidy-18 clang-format-18 python3
+    # clang-tidy/clang-format 21 (the version required by the sanitizer) from apt.llvm.org
+    - apt install -y ca-certificates curl gpg
+    - curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm.gpg
+    - '. /etc/os-release && echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/$VERSION_CODENAME/ llvm-toolchain-$VERSION_CODENAME-21 main" > /etc/apt/sources.list.d/llvm.list'
+    - apt update
+    - apt install -y git cmake clang-21 libopenmpi-dev libhdf5-openmpi-dev libfftw3-dev clang-tidy-21 clang-format-21 python3 python3-yaml
     - end_details environment
   script:
     - start_details configure "CMake Configure Step"
     # HDF5 Compiler specification necessary only for finding the libraries
-    - cmake --preset cpu-release-3D -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_C_COMPILER=clang-18 -B ./build
+    - cmake --preset cpu-release-3D -DCMAKE_CXX_COMPILER=clang++-21 -DCMAKE_C_COMPILER=clang-21 -B ./build
     - end_details configure
     - start_details sanitize
     - python3 scripts/sanitize_with_python.py

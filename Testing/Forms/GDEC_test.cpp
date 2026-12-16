@@ -54,7 +54,7 @@ public:
                2 * s_intDegree - 1>
         m_wMassV1Stencil;
 
-    MatchGDECweightedMassMatrixTest() :
+    MatchGDECweightedMassMatrixTest () :
         m_hstencil0{compute_v0_mass_matrix_1d_stencil_gdec<s_intDegree>()},
         m_hstencilref0{compute_v0_mass_matrix_1d_stencil_gdec<s_intDegree>()},
         m_wMassV0Stencil{compute_v0_weighted_mass_matrix_1d_stencil_gdec<s_intDegree>()},

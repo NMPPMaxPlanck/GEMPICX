@@ -18,7 +18,7 @@ namespace
 class MultiLevelFieldTest : public testing::Test
 {
 protected:
-    MultiLevelFieldTest()
+    MultiLevelFieldTest ()
     {
         m_parameters.set("ComputationalDomain.domainLo", m_probLo);
         m_parameters.set("ComputationalDomain.domainHi", m_probHi);

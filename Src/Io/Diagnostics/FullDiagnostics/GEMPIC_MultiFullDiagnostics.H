@@ -28,7 +28,7 @@ template <unsigned int vDim, unsigned int nData>
 class MultiDiagnostics
 {
 public:
-    MultiDiagnostics(
+    MultiDiagnostics (
         ComputationalDomain const& compDom,
         FieldRegistry const& fieldRegistry,
         std::vector<std::shared_ptr<Particle::ParticleSpecies<vDim, nData>>> const& particles)

@@ -91,9 +91,8 @@ TEST_P(AMRLevelInterfaceParameterTest, CrossConfiguration)
     amrex::DistributionMapping dmCoarse(baCoarse);
     amrex::DistributionMapping dmFine(baFine);
     // build MultiFabs
-    int nGhostMF = 0;
-    amrex::MultiFab mfCoarse(baCoarse, dmCoarse, 1, nGhostMF);
-    amrex::MultiFab mfFine(baFine, dmFine, 1, nGhostMF);
+    amrex::MultiFab mfCoarse(baCoarse, dmCoarse, /*ncomp=*/1, /*ngrow=*/0);
+    amrex::MultiFab mfFine(baFine, dmFine, /*ncomp=*/1, /*ngrow=*/0);
 
     Gempic::Amr::Impl::LevelInterface levelInterface(mfFine, mfCoarse, refRatio, geom);
     std::array<int, 6> count = count_box_types(levelInterface);
@@ -171,7 +170,7 @@ INSTANTIATE_TEST_SUITE_P(IndexTypes,
 class AMRLevelInterfaceTest : public testing::Test
 {
 public:
-    AMRLevelInterfaceTest() {}
+    AMRLevelInterfaceTest () {}
 };
 
 // If the refinement interface aligns with coarse box boundaries (in a node-centered direction),
@@ -202,9 +201,8 @@ TEST_F(AMRLevelInterfaceTest, CoarseDuplication)
 
     amrex::DistributionMapping dmCoarse(baCoarse);
     amrex::DistributionMapping dmFine(baFine);
-    int nGhostMF = 0;
-    amrex::MultiFab mfCoarse(baCoarse, dmCoarse, 1, nGhostMF);
-    amrex::MultiFab mfFine(baFine, dmFine, 1, nGhostMF);
+    amrex::MultiFab mfCoarse(baCoarse, dmCoarse, /*ncomp=*/1, /*ngrow=*/0);
+    amrex::MultiFab mfFine(baFine, dmFine, /*ncomp=*/1, /*ngrow=*/0);
 
     Gempic::Amr::Impl::LevelInterface levelInterface(mfFine, mfCoarse, refRatio, geom);
     std::array<int, 6> count = count_box_types(levelInterface);
@@ -244,9 +242,8 @@ TEST_F(AMRLevelInterfaceTest, EdgeSplitting)
 
     amrex::DistributionMapping dmCoarse(baCoarse);
     amrex::DistributionMapping dmFine(baFine);
-    int nGhostMF = 0;
-    amrex::MultiFab mfCoarse(baCoarse, dmCoarse, 1, nGhostMF);
-    amrex::MultiFab mfFine(baFine, dmFine, 1, nGhostMF);
+    amrex::MultiFab mfCoarse(baCoarse, dmCoarse, /*ncomp=*/1, /*ngrow=*/0);
+    amrex::MultiFab mfFine(baFine, dmFine, /*ncomp=*/1, /*ngrow=*/0);
 
     Gempic::Amr::Impl::LevelInterface levelInterface(mfFine, mfCoarse, refRatio, geom);
     std::array<int, 6> count = count_box_types(levelInterface);

@@ -50,7 +50,7 @@ public:
     amrex::Array<amrex::ParserExecutor<s_nVar>, 3> m_funcJ;
     amrex::Array<amrex::Parser, 3> m_parserJ;
 
-    DepositJTest()
+    DepositJTest ()
     {
         if constexpr (AMREX_SPACEDIM != 1)
         {

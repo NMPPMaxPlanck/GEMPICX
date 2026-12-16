@@ -37,7 +37,7 @@ public:
     /**
      * Explicit constructor.
      */
-    Timers(bool prof)
+    Timers (bool prof)
     {
         m_profiling = prof;
         m_counterDeposition = 0.;

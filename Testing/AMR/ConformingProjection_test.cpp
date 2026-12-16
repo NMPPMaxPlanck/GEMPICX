@@ -18,7 +18,7 @@ namespace
 class AMRConformingProjectionTest : public testing::Test
 {
 protected:
-    AMRConformingProjectionTest()
+    AMRConformingProjectionTest ()
     {
         m_parameters.set("ComputationalDomain.domainLo", m_probLo);
         m_parameters.set("ComputationalDomain.domainHi", m_probHi);

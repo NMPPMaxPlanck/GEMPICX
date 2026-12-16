@@ -62,15 +62,15 @@ public:
                     DeRhamField<Grid::primal, Space::node> const& phi);
 };
 
-AmrexSolver::AmrexSolver(ComputationalDomain const& compDom,
-                         int maxCoarseningLevel,
-                         int maxIter,
-                         int maxFmgIter,
-                         int mgBottomMaxIter,
-                         amrex::Real relTol,
-                         amrex::Real absTol,
-                         int verbose,
-                         int bottomVerbose) :
+AmrexSolver::AmrexSolver (ComputationalDomain const& compDom,
+                          int maxCoarseningLevel,
+                          int maxIter,
+                          int maxFmgIter,
+                          int mgBottomMaxIter,
+                          amrex::Real relTol,
+                          amrex::Real absTol,
+                          int verbose,
+                          int bottomVerbose) :
     m_compDom{compDom}, m_relTol{relTol}, m_absTol{absTol}
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::FieldSolvers::AmrexSolver::AmrexSolver()");
@@ -108,7 +108,7 @@ AmrexSolver::AmrexSolver(ComputationalDomain const& compDom,
 }
 
 void AmrexSolver::solve (Forms::DeRhamField<Grid::primal, Space::node>& phi,
-                        Forms::DeRhamField<Grid::dual, Space::cell> const& rho)
+                         Forms::DeRhamField<Grid::dual, Space::cell> const& rho)
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::FieldSolvers::AmrexSolver::solve()");
 
@@ -123,7 +123,7 @@ void AmrexSolver::solve (Forms::DeRhamField<Grid::primal, Space::node>& phi,
     phi.fill_boundary();
 }
 
-PoissonApply::PoissonApply(std::shared_ptr<DeRhamComplex> deRham) :
+PoissonApply::PoissonApply (std::shared_ptr<DeRhamComplex> deRham) :
     m_deRham{deRham}, m_primalEdge(deRham), m_dualFace(deRham)
 {
 }
@@ -136,7 +136,7 @@ PoissonApply::PoissonApply(std::shared_ptr<DeRhamComplex> deRham) :
  * @param[out] rho The dual field to store the result of the operator application.
  * @param phi The primal field to apply the operator to.
  */
-void PoissonApply::operator ()(DeRhamField<Grid::dual, Space::cell>& rho,
+void PoissonApply::operator()(DeRhamField<Grid::dual, Space::cell>& rho,
                               DeRhamField<Grid::primal, Space::node> const& phi)
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::FieldSolvers::PoissonApply::operator()()");
@@ -151,8 +151,8 @@ void PoissonApply::operator ()(DeRhamField<Grid::dual, Space::cell>& rho,
     // subtract_constant_part(rho);
 }
 
-PoissonApplyInverseHodge::PoissonApplyInverseHodge(std::shared_ptr<DeRhamComplex> deRham,
-                                                   Gempic::ComputationalDomain const& infra) :
+PoissonApplyInverseHodge::PoissonApplyInverseHodge (std::shared_ptr<DeRhamComplex> deRham,
+                                                    Gempic::ComputationalDomain const& infra) :
     m_deRham{deRham},
     m_infra{infra},
     m_cgHodge{make_conjugate_gradient_unique_ptr<CGRhs, CGSol>(
@@ -171,7 +171,7 @@ PoissonApplyInverseHodge::PoissonApplyInverseHodge(std::shared_ptr<DeRhamComplex
  * Hodge transformation.
  * @param phi The primal field to apply the operator to.
  */
-void PoissonApplyInverseHodge::operator ()(DeRhamField<Grid::dual, Space::cell>& rho,
+void PoissonApplyInverseHodge::operator()(DeRhamField<Grid::dual, Space::cell>& rho,
                                           DeRhamField<Grid::primal, Space::node> const& phi)
 {
     Kokkos::Profiling::ScopedRegion region(
@@ -215,7 +215,7 @@ void check_charge_neutrality (DeRhamField<Grid::dual, Space::cell> const& rho,
 amrex::Real compute_rho_integral (Forms::DeRhamField<Grid::dual, Space::cell> const& rho)
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::FieldSolvers::compute_rho_integral()");
-    return rho.m_data.sum_unique(0, false, rho.m_deRham->m_geom.periodicity());
+    return rho.m_data.sum_unique(0, /*local=*/false, rho.m_deRham->m_geom.periodicity());
 }
 
 amrex::Real compute_rho_average (Forms::DeRhamField<Grid::dual, Space::cell> const& rho)
@@ -282,7 +282,7 @@ std::unique_ptr<PoissonSolverMethod> make_specific_poisson_solver (
 #ifdef AMREX_USE_FFT
         if (infra.geometry().isAllPeriodic())
         {
-            return std::make_unique<PoissonFFTSolver> (
+            return std::make_unique<PoissonFFTSolver>(
                 PoissonFFTSolver(infra, deRham->get_hodge_degree(), deRham->get_hodge_scheme()));
         }
         else
@@ -297,7 +297,7 @@ std::unique_ptr<PoissonSolverMethod> make_specific_poisson_solver (
     {
         if (infra.geometry().isAllPeriodic())
         {
-            return std::make_unique<AmrexSolver> (infra, maxCoarseningLevel, maxIter, maxFmgIter,
+            return std::make_unique<AmrexSolver>(infra, maxCoarseningLevel, maxIter, maxFmgIter,
                                                  mgBottomMaxIter, relTol, absTol, verbose,
                                                  bottomVerbose);
         }

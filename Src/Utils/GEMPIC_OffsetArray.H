@@ -31,7 +31,7 @@ public:
     AMREX_GPU_HOST_DEVICE OffsetArray() = default;
 
     AMREX_GPU_HOST_DEVICE
-    OffsetArray(int firstIndex, std::array<T, n> const& values) :
+    OffsetArray (int firstIndex, std::array<T, n> const& values) :
         m_firstIndex{firstIndex}, m_values{values}
     {
     }

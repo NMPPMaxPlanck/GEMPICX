@@ -495,11 +495,11 @@ std::shared_ptr<amrex::iMultiFab> build_covered_mask (amrex::FabArrayBase const&
     return coarseCoveredMask;
 }
 
-LevelInterface::LevelInterface(amrex::FabArrayBase const& finefa,
-                               amrex::FabArrayBase const& coarsefa,
-                               amrex::IntVect refRatio,
-                               amrex::Geometry fineGeom,
-                               bool buildCoveredMask)
+LevelInterface::LevelInterface (amrex::FabArrayBase const& finefa,
+                                amrex::FabArrayBase const& coarsefa,
+                                amrex::IntVect refRatio,
+                                amrex::Geometry fineGeom,
+                                bool buildCoveredMask)
 {
     Kokkos::Profiling::ScopedRegion region("Amr::Impl::LevelInterface::LevelInterface()");
     AMREX_ALWAYS_ASSERT_WITH_MESSAGE(finefa.boxArray().ixType() == coarsefa.boxArray().ixType(),
@@ -603,7 +603,8 @@ void LevelInterface::build_fine_interface (amrex::FabArrayBase const& finefa)
         if (noncovered.isNotEmpty())
         {
             simplify(noncovered);
-            auto blSplit = split_boxes(noncovered, finefa.boxArray(), m_idxType, m_refRatio, false);
+            auto blSplit = split_boxes(noncovered, finefa.boxArray(), m_idxType, m_refRatio,
+                                       /*isCoarse=*/false);
             iprocs.insert(iprocs.end(), blSplit.size(), fdm[i]);
             if (fdm[i] == myproc)
             {
@@ -621,7 +622,7 @@ void LevelInterface::build_fine_interface (amrex::FabArrayBase const& finefa)
 }
 
 void LevelInterface::build_coarse_interface (amrex::FabArrayBase const& finefa,
-                                            amrex::FabArrayBase const& coarsefa)
+                                             amrex::FabArrayBase const& coarsefa)
 {
     Kokkos::Profiling::ScopedRegion region("Amr::Impl::LevelInterface::build_coarse_interface()");
     amrex::BoxArray const& fba = amrex::coarsen(
@@ -679,7 +680,8 @@ void LevelInterface::build_coarse_interface (amrex::FabArrayBase const& finefa,
         {
             // cut with boxes of fine level to ensure that every geometry is resolved
             // split_boxes calls get_orientation internally which needs to work on fine boxes
-            auto blSplit = split_boxes(blLocal, finefa.boxArray(), m_idxType, m_refRatio, true);
+            auto blSplit =
+                split_boxes(blLocal, finefa.boxArray(), m_idxType, m_refRatio, /*isCoarse=*/true);
             blLocal.clear();
 
             iprocs.insert(iprocs.end(), blSplit.size(), cdm[i]);

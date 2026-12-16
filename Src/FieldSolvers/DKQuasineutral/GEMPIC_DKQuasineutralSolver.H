@@ -41,9 +41,9 @@ private:
     Forms::DeRhamField<Forms::Grid::primal, Forms::Space::face> m_s2B;
 
 public:
-    DKQuasineutralSolver(ComputationalDomain infr,
-                         std::shared_ptr<Forms::FDDeRhamComplex> drc,
-                         amrex::Real relTol = 1.e-12) :
+    DKQuasineutralSolver (ComputationalDomain infr,
+                          std::shared_ptr<Forms::FDDeRhamComplex> drc,
+                          amrex::Real relTol = 1.e-12) :
         m_infra{infr},
         m_deRham{drc},
         m_calculationE(infr, drc, relTol),

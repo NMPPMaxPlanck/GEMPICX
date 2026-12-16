@@ -56,7 +56,7 @@ public:
     amrex::Array<amrex::ParserExecutor<s_nVar>, 3> m_funcRHS;
     amrex::Array<amrex::Parser, 3> m_parserRHS;
 
-    HypreQuasineutralJcrossCurlTest()
+    HypreQuasineutralJcrossCurlTest ()
     {
 #if AMREX_SPACEDIM == 2
         amrex::Array<std::string, 3> const analyticalE = {"sin(y)", "sin(x+y)", "sin(x)"};
@@ -171,7 +171,7 @@ public:
         amrex::GpuArray<amrex::Real, 3> dxi{GEMPIC_D_PAD_ONE(infra.geometry().InvCellSize(xDir),
                                                              infra.geometry().InvCellSize(yDir),
                                                              infra.geometry().InvCellSize(zDir))};
-        return Utils::gempic_norm (E.m_data[xDir], infra, 1) * dxi[xDir] +
+        return Utils::gempic_norm(E.m_data[xDir], infra, 1) * dxi[xDir] +
                Utils::gempic_norm(E.m_data[yDir], infra, 1) * dxi[yDir] +
                Utils::gempic_norm(E.m_data[zDir], infra, 1) * dxi[zDir];
     }

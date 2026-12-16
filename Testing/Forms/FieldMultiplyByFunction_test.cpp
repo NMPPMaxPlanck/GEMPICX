@@ -32,7 +32,7 @@ protected:
     ComputationalDomain m_infra;
     amrex::Real m_tol{1e-11};
 
-    FieldMultiplyByFunctionTest() : m_infra{Gempic::Test::Utils::get_default_compdom()}
+    FieldMultiplyByFunctionTest () : m_infra{Gempic::Test::Utils::get_default_compdom()}
     {
         // Not checking particles
         int const nGhostExtra{0};

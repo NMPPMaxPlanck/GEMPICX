@@ -43,7 +43,7 @@ public:
     amrex::Parser m_parserRho, m_parserPhi;
     amrex::ParserExecutor<s_nVar> m_funcRho, m_funcPhi;
 
-    PoissonSolverTest() : m_infra{Gempic::Test::Utils::get_compdom(-M_PI, M_PI, 16, 8, 1)}
+    PoissonSolverTest () : m_infra{Gempic::Test::Utils::get_compdom(-M_PI, M_PI, 16, 8, 1)}
     {
         /* Initialize the infrastructure */
         int const nGhostExtra = 0;
@@ -210,7 +210,7 @@ TEST_P(PoissonFFTGaussLawTest, RandomRho)
     int cpuSeed{5}; // chosen by dice roll. Guaranteed to be random.
     int gpuSeed{5}; // chosen by a different dice roll. Twice as random.
     amrex::ResetRandomSeed(cpuSeed, gpuSeed);
-    amrex::FillRandom(rho.m_data, 0, 1);
+    amrex::FillRandom(rho.m_data, /*scomp=*/0, /*ncomp=*/1);
     rho.m_data.OverrideSync(infra.m_geom.periodicity());
     rho -= compute_rho_average(rho);
     DeRhamField<Grid::primal, Space::node> phi(deRham);
@@ -236,7 +236,7 @@ INSTANTIATE_TEST_SUITE_P(PoissonFFT,
                                           testing::Values(2, 4, 6)),
                          [] (testing::TestParamInfo<std::tuple<HodgeScheme, int>> const& info)
                          {
-                             return std::string (std::get<0>(info.param) == HodgeScheme::FDHodge
+                             return std::string(std::get<0>(info.param) == HodgeScheme::FDHodge
                                                     ? "FDHodge"
                                                     : "GDECHodge") +
                                     "Degree" + std::to_string(std::get<1>(info.param));
@@ -287,7 +287,7 @@ public:
 
     std::string m_solverStr;
 
-    PoissonSolverTypedTest()
+    PoissonSolverTypedTest ()
     {
         if constexpr (s_operator == Operator::poisson)
         {

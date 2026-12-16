@@ -89,7 +89,7 @@ protected:
     std::shared_ptr<FDDeRhamComplex> m_deRham;
     std::unique_ptr<DeRhamField<Grid::dual, Space::cell>> m_rhoPtr;
 
-    DepositRhoTest() : m_infra{Gempic::Test::Utils::get_compdom(0.0, 10.0, 10, 10, 1)}
+    DepositRhoTest () : m_infra{Gempic::Test::Utils::get_compdom(0.0, 10.0, 10, 10, 1)}
     {
         // particle settings
         m_params.set("Particle.species0.charge", m_charge[0]);

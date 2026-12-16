@@ -1,4 +1,4 @@
-Checks: '-*,readability-identifier-naming,bugprone-macro-parentheses,cppcoreguidelines-pro-type-cstyle-cast,modernize-make-unique,modernize-use-auto,modernize-use-default-member-init,modernize-use-override,readability-braces-around-statements,readability-duplicate-include,readability-non-const-parameter,readability-qualified-auto,readability-static-definition-in-anonymous-namespace'
+Checks: '-*,bugprone-argument-comment,readability-identifier-naming,bugprone-macro-parentheses,cppcoreguidelines-pro-type-cstyle-cast,modernize-make-unique,modernize-use-auto,modernize-use-default-member-init,modernize-use-override,readability-braces-around-statements,readability-duplicate-include,readability-non-const-parameter,readability-qualified-auto,readability-static-definition-in-anonymous-namespace'
 # These _may_ be useful
 #,bugprone-virtual-near-miss,misc-unused-parameters,misc-include-cleaner,readability-convert-member-functions-to-static,readability-inconsistent-declaration-parameter-name,readability-simplify-boolean-expr,readability-isolate-declaration
 # These do not have fixes

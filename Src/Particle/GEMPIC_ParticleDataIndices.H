@@ -45,7 +45,7 @@ struct ParticleDataIndices
 
     static constexpr int s_badIndex = std::numeric_limits<int>::max() - 1;
 
-    ParticleDataIndices()
+    ParticleDataIndices ()
     {
         m_iposx = s_badIndex;
         m_iposy = s_badIndex;

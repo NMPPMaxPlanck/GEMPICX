@@ -48,7 +48,7 @@ protected:
     ComputationalDomain m_infra;
     amrex::Real m_tol{1e-11};
 
-    FieldMultiplyByMatrixTest() : m_infra{Gempic::Test::Utils::get_compdom(0.0, 1.0, 2, 2, 1)}
+    FieldMultiplyByMatrixTest () : m_infra{Gempic::Test::Utils::get_compdom(0.0, 1.0, 2, 2, 1)}
     {
         // Not checking particles
         int const nGhostExtra{1};
@@ -74,7 +74,7 @@ TEST_F(FieldMultiplyByMatrixTest, ConstField)
     DeRhamField<Grid::primal, Space::edge> eResult(deRham);
 
     // define tensor to multiply with by a fields with three components and three variables each
-    DeRhamField<Grid::primal, Space::edge> tensor(deRham, 3);
+    DeRhamField<Grid::primal, Space::edge> tensor(deRham, /*nVar=*/3);
 
     // initialize fields and tensor
     auto dx = m_infra.cell_size_array();
@@ -165,21 +165,21 @@ TEST_F(FieldMultiplyByMatrixTest, LinearFieldDiagTensor)
     DeRhamField<Grid::primal, Space::edge> cResult(deRham, weightFunc);
 
     // define tensor to multiply with by a field with three components and three variables each
-    DeRhamField<Grid::primal, Space::edge> tensor(deRham, 3);
+    DeRhamField<Grid::primal, Space::edge> tensor(deRham, /*nVar=*/3);
     amrex::GpuArray<amrex::Real, 3> val;
 
     // initialize tensor
-    for (amrex::MFIter mfi(tensor.m_data[xDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(tensor.m_data[xDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         val = {1, 0, 0};
         initialize_tensor(mfi, tensor.m_data[xDir], val);
     }
-    for (amrex::MFIter mfi(tensor.m_data[yDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(tensor.m_data[yDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         val = {0, 1, 0};
         initialize_tensor(mfi, tensor.m_data[yDir], val);
     }
-    for (amrex::MFIter mfi(tensor.m_data[zDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(tensor.m_data[zDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         val = {0, 0, 1};
         initialize_tensor(mfi, tensor.m_data[zDir], val);

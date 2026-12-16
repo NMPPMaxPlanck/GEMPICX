@@ -36,8 +36,8 @@ namespace Gempic::Io
  * \param[in] crseRatio for interpolating field values from the simulation MultiFab, srcMf,
               to the output diagnostic MultiFab, mfDst.
  */
-CustomOutputProcessor::CustomOutputProcessor(Io::AnyFieldPtr const& dataSrc,
-                                             amrex::IntVect const crseRatio) :
+CustomOutputProcessor::CustomOutputProcessor (Io::AnyFieldPtr const& dataSrc,
+                                              amrex::IntVect const crseRatio) :
     ComputeDiagOutputProcessor{dataSrc.n_comp(), crseRatio}, m_dataSrc(&dataSrc)
 {
     Kokkos::Profiling::ScopedRegion region(
@@ -47,7 +47,7 @@ CustomOutputProcessor::CustomOutputProcessor(Io::AnyFieldPtr const& dataSrc,
 /** \brief Overridable custom operator that should store results in mfDst starting from component
  *         dcomp.
  */
-void CustomOutputProcessor::operator ()(amrex::MultiFab& /*mfDst*/, int /*dcomp*/) const
+void CustomOutputProcessor::operator()(amrex::MultiFab& /*mfDst*/, int /*dcomp*/) const
 {
     GEMPIC_ERROR("This operator should be overridden!");
 }
@@ -66,7 +66,7 @@ void CustomOutputProcessor::register_class (std::string key, Impl::ConstructorTy
     map.emplace(std::move(key), std::move(ctor));
 }
 
-Impl::ConstructorType const* CustomOutputProcessor::find_class(std::string_view const& key)
+Impl::ConstructorType const* CustomOutputProcessor::find_class (std::string_view const& key)
 {
     auto& map = Detail::class_registry();
     auto it = map.find(std::string(key));
@@ -80,9 +80,9 @@ Impl::ConstructorType const* CustomOutputProcessor::find_class(std::string_view 
               to the output diagnostic MultiFab, mfDst.
  * \param[in] f the constructor of the custom outputProcessor chosen from the input file.
  */
-CustomOperatorOutputProcessor::CustomOperatorOutputProcessor(Io::AnyFieldPtr const& dataSrc,
-                                                             amrex::IntVect const crseRatio,
-                                                             Impl::CustomOperatorType const& f) :
+CustomOperatorOutputProcessor::CustomOperatorOutputProcessor (Io::AnyFieldPtr const& dataSrc,
+                                                              amrex::IntVect const crseRatio,
+                                                              Impl::CustomOperatorType const& f) :
     CustomOutputProcessor{dataSrc, crseRatio}, m_f{f}
 {
     Kokkos::Profiling::ScopedRegion region(
@@ -93,7 +93,7 @@ CustomOperatorOutputProcessor::CustomOperatorOutputProcessor(Io::AnyFieldPtr con
                  , m_kshift = indexTypeSrc[zDir];)
 }
 
-void CustomOperatorOutputProcessor::operator ()(amrex::MultiFab& mfDst, int /*dcomp*/) const
+void CustomOperatorOutputProcessor::operator()(amrex::MultiFab& mfDst, int /*dcomp*/) const
 {
     Kokkos::Profiling::ScopedRegion region("CustomOperatorOutputProcessor::operator()");
     int const nComps = this->m_dataSrc->n_comp();
@@ -119,7 +119,7 @@ void CustomOperatorOutputProcessor::register_operator (std::string key, Impl::Cu
     map.emplace(std::move(key), std::move(op));
 }
 
-Impl::CustomOperatorType const* CustomOperatorOutputProcessor::find_operator(
+Impl::CustomOperatorType const* CustomOperatorOutputProcessor::find_operator (
     std::string_view const& key)
 {
     auto& map = Detail::operator_registry();
@@ -152,8 +152,8 @@ ConstructorType match_custom_id (std::string const& key)
 namespace Gempic::Io
 {
 
-HighResSubcellOutputProcessor::HighResSubcellOutputProcessor(Io::AnyFieldPtr const& dataSrc,
-                                                             amrex::IntVect const crseRatio) :
+HighResSubcellOutputProcessor::HighResSubcellOutputProcessor (Io::AnyFieldPtr const& dataSrc,
+                                                              amrex::IntVect const crseRatio) :
     CustomOutputProcessor{dataSrc, crseRatio}
 {
     Kokkos::Profiling::ScopedRegion region(
@@ -207,12 +207,12 @@ amrex::BoxArray HighResSubcellOutputProcessor::get_box_array (amrex::IndexType& 
 };
 
 void HighResSubcellOutputProcessor::interpolate_any_field_to_multifab (amrex::MultiFab& mfDst,
-                                                                      int dstComp) const
+                                                                       int dstComp) const
 {
     this->m_dataSrc->interpolate_any_field_to_multifab(mfDst, dstComp);
 }
 
-void HighResSubcellOutputProcessor::operator ()(amrex::MultiFab& mfDst, int dstComp) const
+void HighResSubcellOutputProcessor::operator()(amrex::MultiFab& mfDst, int dstComp) const
 {
     Kokkos::Profiling::ScopedRegion region("HighResSubcellOutputProcessor::operator()");
     mfDst.setVal(0.0);

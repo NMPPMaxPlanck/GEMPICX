@@ -71,9 +71,9 @@ void hodge_eigenvalues (int hodgeDegree,
 }
 } // namespace
 
-PoissonFFTSolver::PoissonFFTSolver(ComputationalDomain const& compDom,
-                                   int const hodgeDegree,
-                                   HodgeScheme hodgeScheme) :
+PoissonFFTSolver::PoissonFFTSolver (ComputationalDomain const& compDom,
+                                    int const hodgeDegree,
+                                    HodgeScheme hodgeScheme) :
     m_compDom{compDom}
 {
     Kokkos::Profiling::ScopedRegion region(
@@ -92,8 +92,8 @@ PoissonFFTSolver::PoissonFFTSolver(ComputationalDomain const& compDom,
     }
 
     m_r2c = std::make_unique<amrex::FFT::R2C<amrex::Real>>(compDom.box());
-    m_rhoFft.define(compDom.m_grid, compDom.m_distriMap, 1, 0);
-    m_phiFft.define(compDom.m_grid, compDom.m_distriMap, 1, 0);
+    m_rhoFft.define(compDom.m_grid, compDom.m_distriMap, /*nvar=*/1, /*ngrow=*/0);
+    m_phiFft.define(compDom.m_grid, compDom.m_distriMap, /*nvar=*/1, /*ngrow=*/0);
 
     // sizes in x, y and z directions
     auto dx = compDom.cell_size_array();
@@ -135,7 +135,7 @@ PoissonFFTSolver::PoissonFFTSolver(ComputationalDomain const& compDom,
 }
 
 void PoissonFFTSolver::solve (DeRhamField<Grid::primal, Space::node>& phi,
-                             DeRhamField<Grid::dual, Space::cell> const& rho)
+                              DeRhamField<Grid::dual, Space::cell> const& rho)
 {
     Kokkos::Profiling::ScopedRegion region("Gempic::FieldSolvers::PoissonFFTSolver::solve()");
 
@@ -149,7 +149,8 @@ void PoissonFFTSolver::solve (DeRhamField<Grid::primal, Space::node>& phi,
     // cell-centered MultiFab. The FFT is applied to the MultiFab with cell-centered data. Finally
     // the data is written to the result array and an OverrideSync is used to (in MPI terms)
     // broadcast the result back to the duplicated nodes.
-    amrex::iMultiFab ownermask{phi.m_data.boxArray(), phi.m_data.DistributionMap(), 1, 0};
+    amrex::iMultiFab ownermask{phi.m_data.boxArray(), phi.m_data.DistributionMap(), /*ncomp=*/1,
+                               /*ngrow=*/0};
     ownermask.setVal(0);
 
     for (int comp{0}; comp < rho.m_data.nComp(); ++comp)

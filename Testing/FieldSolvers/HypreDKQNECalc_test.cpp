@@ -56,7 +56,7 @@ public:
 
     Gempic::Io::Parameters m_parameters;
 
-    HypreDKQN_E_Test()
+    HypreDKQN_E_Test ()
     {
         amrex::Array<std::string, 3> analyticalE, analyticalB, analyticalRHS;
 

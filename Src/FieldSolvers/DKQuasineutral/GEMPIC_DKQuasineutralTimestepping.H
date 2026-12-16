@@ -50,10 +50,10 @@ private:
     Forms::DeRhamField<Forms::Grid::primal, Forms::Space::face> m_s2B;
 
 public:
-    DKQuasineutralTimestepping(ComputationalDomain infr,
-                               std::shared_ptr<Forms::FDDeRhamComplex> drc,
-                               amrex::Real tol = 1.e-12,
-                               int verbose = 0) :
+    DKQuasineutralTimestepping (ComputationalDomain infr,
+                                std::shared_ptr<Forms::FDDeRhamComplex> drc,
+                                amrex::Real tol = 1.e-12,
+                                int verbose = 0) :
         m_infra{infr}, m_deRham{drc}, m_relTol{tol}, m_lsrk{infr, drc}, m_s2B(drc)
     {
         m_verbose = std::max(verbose, Gempic::Utils::Verbosity::level());

@@ -84,14 +84,17 @@ void check_reproduction (BrokenFEECSpaces const& spaces)
     // several fields into one MultiFab): component 0 stays untouched
     amrex::IntVect const pointsPerPatch{AMREX_D_DECL(3, 2, 4)};
     amrex::BoxArray const grid{amrex::refine(spaces.patch_array(), pointsPerPatch)};
-    amrex::MultiFab values{grid, spaces.distribution_mapping(), 1 + Field::s_nDirections, 0};
-    amrex::MultiFab expected{grid, spaces.distribution_mapping(), Field::s_nDirections, 0};
+    amrex::MultiFab values{grid, spaces.distribution_mapping(), 1 + Field::s_nDirections,
+                           /*ngrow=*/0};
+    amrex::MultiFab expected{grid, spaces.distribution_mapping(), Field::s_nDirections,
+                             /*ngrow=*/0};
     values.setVal(7.0);
-    evaluate_at_cell_centers(values, u, 1);
+    evaluate_at_cell_centers(values, u, /*outComp=*/1);
     fill_at_cell_centers(expected, spaces, f, Field::s_nDirections, pointsPerPatch);
     EXPECT_EQ(values.min(0), 7.0);
     EXPECT_EQ(values.max(0), 7.0);
-    amrex::MultiFab::Subtract(values, expected, 0, 1, Field::s_nDirections, 0);
+    amrex::MultiFab::Subtract(values, expected, /*srccomp=*/0, /*dstcomp=*/1, Field::s_nDirections,
+                              /*nghost=*/0);
     for (int fieldDir = 0; fieldDir < Field::s_nDirections; ++fieldDir)
     {
         EXPECT_GT(expected.norm0(fieldDir), 0.0);

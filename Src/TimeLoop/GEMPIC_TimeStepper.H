@@ -30,7 +30,7 @@ protected:
     int remove_checkpoint(int64_t const targetIteration) const override;
 
 public:
-    TimeStepper() : TimeStepperBase(get_simulation_name_parameter()) {}
+    TimeStepper () : TimeStepperBase(get_simulation_name_parameter()) {}
 
     void read_current_iteration() override;
     void write_current_iteration() const override;

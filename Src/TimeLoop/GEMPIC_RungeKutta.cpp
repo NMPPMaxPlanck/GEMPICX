@@ -17,8 +17,8 @@ using namespace Gempic::ParticleMeshCoupling;
  * have a Butcher tableau which can be replaced by just two vectors of coefficients A and B
  * This allows to store only one array in addition to the solution array
  */
-RungeKutta::RungeKutta(ComputationalDomain infra,
-                       std::shared_ptr<Gempic::Forms::FDDeRhamComplex> deRham) :
+RungeKutta::RungeKutta (ComputationalDomain infra,
+                        std::shared_ptr<Gempic::Forms::FDDeRhamComplex> deRham) :
     m_infra(infra), m_deRham(deRham), m_s2D(deRham), m_s2B(deRham)
 {
     Io::Parameters params("RungeKutta");
@@ -64,10 +64,10 @@ RungeKutta::RungeKutta(ComputationalDomain infra,
 }
 
 void RungeKutta::lsrk_stage_ampere (DeRhamField<Grid::dual, Space::face>& D,
-                                   DeRhamField<Grid::dual, Space::edge> const& H,
-                                   DeRhamField<Grid::dual, Space::face> const& J,
-                                   amrex::Real dt,
-                                   int stageIndex)
+                                    DeRhamField<Grid::dual, Space::edge> const& H,
+                                    DeRhamField<Grid::dual, Space::face> const& J,
+                                    amrex::Real dt,
+                                    int stageIndex)
 {
     Kokkos::Profiling::ScopedRegion region("GEMPIC::RungeKutta::lsrk_stage_ampere()");
     amrex::Real const coeffsAStageIndex = m_coeffsA[stageIndex];
@@ -162,9 +162,9 @@ void RungeKutta::lsrk_stage_ampere (DeRhamField<Grid::dual, Space::face>& D,
 }
 
 void RungeKutta::lsrk_stage_faraday (DeRhamField<Grid::primal, Space::face>& B,
-                                    DeRhamField<Grid::primal, Space::edge> const& E,
-                                    amrex::Real dt,
-                                    int stageIndex)
+                                     DeRhamField<Grid::primal, Space::edge> const& E,
+                                     amrex::Real dt,
+                                     int stageIndex)
 {
     Kokkos::Profiling::ScopedRegion region("GEMPIC::RungeKutta::lsrk_stage_faraday()");
     amrex::Real const coeffsAStageIndex = m_coeffsA[stageIndex];

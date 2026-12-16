@@ -54,7 +54,7 @@ public:
 
     Io::Parameters m_parameters;
 
-    HypreQuasineutralFullQNMatrixTest()
+    HypreQuasineutralFullQNMatrixTest ()
     {
         std::string const analyticalRho = "4";
 #if AMREX_SPACEDIM == 2
@@ -201,7 +201,7 @@ public:
                                                              infra.geometry().InvCellSize(yDir),
                                                              infra.geometry().InvCellSize(zDir))};
 
-        return Utils::gempic_norm (E.m_data[xDir], infra, 1) * dxi[xDir] +
+        return Utils::gempic_norm(E.m_data[xDir], infra, 1) * dxi[xDir] +
                Utils::gempic_norm(E.m_data[yDir], infra, 1) * dxi[yDir] +
                Utils::gempic_norm(E.m_data[zDir], infra, 1) * dxi[zDir];
     }

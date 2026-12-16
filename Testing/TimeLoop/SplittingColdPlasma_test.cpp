@@ -34,7 +34,7 @@ protected:
     ComputationalDomain m_infra;
     amrex::Real m_tol{1e-11};
 
-    SplittingColdPlasmaTest() : m_infra{Gempic::Test::Utils::get_compdom(0.0, 2.0, 2, 2, 1)}
+    SplittingColdPlasmaTest () : m_infra{Gempic::Test::Utils::get_compdom(0.0, 2.0, 2, 2, 1)}
     {
         // Not checking particles
         int const nGhostExtra{1};

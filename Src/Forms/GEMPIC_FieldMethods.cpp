@@ -28,7 +28,7 @@ void projection (amrex::Vector<amrex::ParserExecutor<AMREX_SPACEDIM + 1>> const&
     amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const dr{field.m_deRham->get_dx()};
     amrex::GpuArray<amrex::Real, AMREX_SPACEDIM> const r0 = field.m_deRham->m_geom.ProbLoArray();
 
-    for (amrex::MFIter mfi(field.m_data, true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(field.m_data, /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox(); //mfi.tilebox();
         amrex::Array4<amrex::Real> const& zeroForm = (field.m_data)[mfi].array();
@@ -68,7 +68,7 @@ void projection (amrex::Vector<amrex::ParserExecutor<AMREX_SPACEDIM + 1>> const&
     GaussLegendreQuadrature const integrate{gaussNodes};
 
     // Volume integral
-    for (amrex::MFIter mfi(field.m_data, true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(field.m_data, /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox(); //projections are done also on ghost cells
         amrex::Array4<amrex::Real> const& threeForm = (field.m_data)[mfi].array();
@@ -122,7 +122,7 @@ void projection (amrex::Vector<amrex::ParserExecutor<AMREX_SPACEDIM + 1>> const&
                                   ") doesn't correspond to the number of DeRhamField components (" +
                                   std::to_string(nCompField) + ").");
 
-    for (amrex::MFIter mfi(field.m_data, true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(field.m_data, /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox(); //.tilebox();
         amrex::Array4<amrex::Real> const& zeroForm = (field.m_data)[mfi].array();
@@ -168,7 +168,7 @@ void projection (amrex::Vector<amrex::ParserExecutor<AMREX_SPACEDIM + 1>> const&
     GaussLegendreQuadrature integrate{gaussNodes};
 
     // Volume integral
-    for (amrex::MFIter mfi(field.m_data, true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(field.m_data, /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox(); //projections are done also on ghost cells
         amrex::Array4<amrex::Real> const& threeForm = (field.m_data)[mfi].array();
@@ -235,7 +235,7 @@ void projection (
     // Do the loop over comp-direction
     for (int dir{0}; dir < 3; dir++)
     {
-        for (amrex::MFIter mfi(field.m_data[dir], true); mfi.isValid(); ++mfi)
+        for (amrex::MFIter mfi(field.m_data[dir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
         {
             amrex::Box const& bx = mfi.growntilebox(); //projections are done also on ghost cells
             amrex::Array4<amrex::Real> const& oneForm = (field.m_data[dir])[mfi].array();
@@ -328,7 +328,7 @@ void projection (
     // Can we guarantee the same distribution of boxes for in different directions for the same
     // field?
     // -> this would allow to use the same Iterator in all directions!
-    for (amrex::MFIter mfi(field.m_data[xDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(field.m_data[xDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox();
         amrex::Array4<amrex::Real> const& twoForm = (field.m_data[xDir])[mfi].array();
@@ -355,7 +355,7 @@ void projection (
     }
 
     // y-direction. Plane XZ
-    for (amrex::MFIter mfi(field.m_data[yDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(field.m_data[yDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox();
 
@@ -385,7 +385,7 @@ void projection (
     }
 
     // z-direction. Plane XY
-    for (amrex::MFIter mfi(field.m_data[zDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(field.m_data[zDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox();
         amrex::Array4<amrex::Real> const& twoForm = (field.m_data[zDir])[mfi].array();
@@ -439,7 +439,7 @@ void projection (
     // Do the loop over comp-direction
     for (int dir = 0; dir < 3; ++dir)
     {
-        for (amrex::MFIter mfi(field.m_data[dir], true); mfi.isValid(); ++mfi)
+        for (amrex::MFIter mfi(field.m_data[dir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
         {
             amrex::Box const& bx = mfi.growntilebox(); //projections are done also on ghost cells
             amrex::Array4<amrex::Real> const& oneForm = (field.m_data[dir])[mfi].array();
@@ -527,7 +527,7 @@ void projection (
     for (int i{AMREX_SPACEDIM}; i < 3; i++) drHalf[i] = drHalf[i] / 2.0;
 
     // x-direction. Plane YZ
-    for (amrex::MFIter mfi(field.m_data[xDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(field.m_data[xDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox();
         amrex::Array4<amrex::Real> const& twoForm = (field.m_data[xDir])[mfi].array();
@@ -557,7 +557,7 @@ void projection (
     }
 
     // y-direction. Plane XZ
-    for (amrex::MFIter mfi(field.m_data[yDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(field.m_data[yDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox();
 
@@ -586,7 +586,7 @@ void projection (
     }
 
     // z-direction. Plane XY
-    for (amrex::MFIter mfi(field.m_data[zDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(field.m_data[zDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         amrex::Box const& bx = mfi.growntilebox();
         amrex::Array4<amrex::Real> const& twoForm = (field.m_data[zDir])[mfi].array();

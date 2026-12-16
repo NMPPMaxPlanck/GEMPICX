@@ -54,7 +54,7 @@ public:
     amrex::Vector<amrex::Real> m_bext;
     std::vector<std::string> m_speciesNames{{"electrons"}};
 
-    HypreDKQN_Epar_Test()
+    HypreDKQN_Epar_Test ()
     {
         amrex::Array<std::string, 3> analyticalE, analyticalB;
 

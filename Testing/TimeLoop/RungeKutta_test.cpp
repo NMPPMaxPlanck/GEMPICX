@@ -53,7 +53,7 @@ protected:
     Gempic::Io::FieldRegistry m_fieldRegistry;
     amrex::Geometry const m_geom = m_infra.m_geom;
 
-    RungeKuttaTest() : m_infra{Gempic::Test::Utils::get_compdom(0.0, 10.0, 4, 4, 1, 24, 12)}
+    RungeKuttaTest () : m_infra{Gempic::Test::Utils::get_compdom(0.0, 10.0, 4, 4, 1, 24, 12)}
     {
         // particle settings
         double charge{-1};
@@ -519,22 +519,23 @@ TEST_F(RungeKuttaTest, test_LSRK_maxwell_hodgeDK)
                                                                                m_deRham);
 
     // Compute inverse of dielectric tensor going from D to E
-    DeRhamField<Grid::primal, Space::edge> tensor(m_deRham,
-                                                  3); // tensor including polarization for DK
+    DeRhamField<Grid::primal, Space::edge> tensor(
+        m_deRham,
+        /*nVar=*/3); // tensor including polarization for DK
     amrex::GpuArray<amrex::Real, 3> val;
 
     // initialize tensor
-    for (amrex::MFIter mfi(tensor.m_data[xDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(tensor.m_data[xDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         val = {0.5, 0, 0};
         initialize_tensor(mfi, tensor.m_data[xDir], val);
     }
-    for (amrex::MFIter mfi(tensor.m_data[yDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(tensor.m_data[yDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         val = {0, 0.5, 0};
         initialize_tensor(mfi, tensor.m_data[yDir], val);
     }
-    for (amrex::MFIter mfi(tensor.m_data[zDir], true); mfi.isValid(); ++mfi)
+    for (amrex::MFIter mfi(tensor.m_data[zDir], /*do_tiling=*/true); mfi.isValid(); ++mfi)
     {
         val = {0, 0, 1};
         initialize_tensor(mfi, tensor.m_data[zDir], val);

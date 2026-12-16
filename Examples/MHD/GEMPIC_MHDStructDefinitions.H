@@ -64,7 +64,7 @@ struct IOParameters
     amrex::Real m_dtIo, m_timeIo;
     bool m_printOutNSteps, m_printOutTime;
 
-    IOParameters()
+    IOParameters ()
     {
         Gempic::Io::Parameters paramsTIME("TimeLoop");
         paramsTIME.get("CFL", m_cfl);
@@ -174,11 +174,11 @@ public:
     /**
      * Constructor
      */
-    MHDFieldsHandlerStruct(std::shared_ptr<MHDDeRham>& drc) :
+    MHDFieldsHandlerStruct (std::shared_ptr<MHDDeRham>& drc) :
         m_q(drc, s_nVar), m_b(drc), m_nGhost{AMREX_D_DECL(0, 0, 0)}
     {
     }
-    ~MHDFieldsHandlerStruct() override
+    ~MHDFieldsHandlerStruct () override
     { // Destructor called when deleted via base class pointer
       // Cleanup code for MHDFieldsHandlerStruct
     }
@@ -217,7 +217,7 @@ public:
     std::shared_ptr<MHDFieldsHandlerStruct> m_fieldsTilde;
 
     static constexpr int s_volumeDof{
-        AMREX_D_PICK(s_nDof1D, s_nDof1D* s_nDof1D, s_nDof1D* s_nDof1D* s_nDof1D)};
+        AMREX_D_PICK(s_nDof1D, s_nDof1D* s_nDof1D, s_nDof1D * s_nDof1D * s_nDof1D)};
     static constexpr int s_faceDof{AMREX_D_PICK(1, s_nDof1D, s_nDof1D* s_nDof1D)};
     static constexpr int s_edgeDof{AMREX_D_PICK(1, 1, s_nDof1D)};
 
@@ -293,7 +293,7 @@ public:
         return fieldRegistry;
     }
 
-    MHDDiscretization() :
+    MHDDiscretization () :
         m_drc{std::make_shared<MHDDeRham>(m_compDom, s_hodgeOrder, s_maxSplineDegree)},
         m_iopar(),
         m_fields(std::make_shared<MHDFieldsHandlerStruct>(m_drc)), // this has to be registered
@@ -357,12 +357,12 @@ public:
                                 m_compDom.m_distriMap, nVarMHD * faceDof, {m_drc->get_n_ghost()});
 #endif
             m_wWeno[iDim] = amrex::FabArray<amrex::BaseFab<amrex::GpuArray<amrex::Real, 3>>>(
-                amrex::convert(m_compDom.m_grid, m_primalEdgeIndex[iDim]), m_compDom.m_distriMap, 1,
-                {m_drc->get_n_ghost()});
+                amrex::convert(m_compDom.m_grid, m_primalEdgeIndex[iDim]), m_compDom.m_distriMap,
+                /*nvar=*/1, {m_drc->get_n_ghost()});
             m_bEdge[iDim] =
                 amrex::FabArray<amrex::BaseFab<amrex::GpuArray<amrex::Real, s_edgeDof>>>(
                     amrex::convert(m_compDom.m_grid, m_primalEdgeIndex[iDim]),
-                    m_compDom.m_distriMap, 1, {m_drc->get_n_ghost()});
+                    m_compDom.m_distriMap, /*nvar=*/1, {m_drc->get_n_ghost()});
         }
     }
 };

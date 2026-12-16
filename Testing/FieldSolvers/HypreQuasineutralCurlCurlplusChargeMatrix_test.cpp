@@ -58,7 +58,7 @@ public:
 
     Gempic::Io::Parameters m_parameters;
 
-    HypreQuasineutralCurlCurlPlusChargeMatrixTest()
+    HypreQuasineutralCurlCurlPlusChargeMatrixTest ()
     {
 #if AMREX_SPACEDIM == 2
         std::string const analyticalRho = "2";
@@ -196,7 +196,7 @@ public:
         amrex::GpuArray<amrex::Real, 3> dxi{GEMPIC_D_PAD_ONE(infra.geometry().InvCellSize(xDir),
                                                              infra.geometry().InvCellSize(yDir),
                                                              infra.geometry().InvCellSize(zDir))};
-        return Utils::gempic_norm (E.m_data[xDir], infra, 1) * dxi[xDir] +
+        return Utils::gempic_norm(E.m_data[xDir], infra, 1) * dxi[xDir] +
                Utils::gempic_norm(E.m_data[yDir], infra, 1) * dxi[yDir] +
                Utils::gempic_norm(E.m_data[zDir], infra, 1) * dxi[zDir];
     }

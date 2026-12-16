@@ -39,7 +39,7 @@ amrex::Box selected_ghost_box (DiscreteField const& df,
 {
     if (size_t(df.multi_fab().nGrow(dir)) < ghostSize[dir])
     {
-        throw std::runtime_error (
+        throw std::runtime_error(
             "Selected number of ghost cells are smaller than available number of ghost cells");
     }
     amrex::Box box{df.selected_box()};
@@ -100,11 +100,11 @@ Kokkos::MDRangePolicy<Kokkos::Rank<3>, Kokkos::IndexType<int>> md_range_policy (
 }; //namespace Impl
 
 //!@cond EXCLUDE_API_DOC
-DiscreteField::DiscreteField(std::string const& label,
-                             Io::Parameters& params,
-                             DiscreteGrid const& discreteGrid,
-                             std::array<DOFCategory, AMREX_SPACEDIM> const& dofCategory,
-                             Impl::BoundaryConditionConfiguration const& bcConf) :
+DiscreteField::DiscreteField (std::string const& label,
+                              Io::Parameters& params,
+                              DiscreteGrid const& discreteGrid,
+                              std::array<DOFCategory, AMREX_SPACEDIM> const& dofCategory,
+                              Impl::BoundaryConditionConfiguration const& bcConf) :
     m_discreteGrid{discreteGrid}
 {
     amrex::BoxArray boxArray{Impl::to_amrex_box(discrete_grid())};
@@ -123,7 +123,7 @@ DiscreteField::DiscreteField(std::string const& label,
                      "Reduce ComputationalDomain.maxGridSize or number of MPI processes");
     }
     amrex::DistributionMapping dm{boxArray};
-    amrex::MultiFab data{boxArray, dm, 1, 0};
+    amrex::MultiFab data{boxArray, dm, /*ncomp=*/1, /*ngrow=*/0};
     amrex::GpuBndryFuncFab<Forms::BoundaryCondition> bc{Forms::BoundaryCondition{
         Impl::to_amrex_idx_type(discrete_grid()), bcConf.m_extrapolationDegree, bcConf.m_grid}};
     for (auto dir : {AMREX_D_DECL(Direction::xDir, Direction::yDir, Direction::zDir)})
@@ -132,7 +132,7 @@ DiscreteField::DiscreteField(std::string const& label,
             not(bcConf.m_bcRec.lo(dir) == amrex::BCType::int_dir or
                 bcConf.m_bcRec.hi(dir) == amrex::BCType::int_dir))
         {
-            throw std::invalid_argument (
+            throw std::invalid_argument(
                 "ERROR: Boundary conditions are not periodic but domain is configured to be "
                 "periodic!");
         }
@@ -141,17 +141,17 @@ DiscreteField::DiscreteField(std::string const& label,
         Impl::to_amrex_geometry(discrete_grid()), amrex::Vector<amrex::BCRec>{bcConf.m_bcRec}, bc};
 
     m_data = std::make_shared<Impl::DiscreteFieldData>(Impl::DiscreteFieldData{
-        label, std::move (data), m_discreteGrid, Impl::convert_to_int(dofCategory),
+        label, std::move(data), m_discreteGrid, Impl::convert_to_int(dofCategory),
         std::array<int, AMREX_SPACEDIM>{AMREX_D_DECL(0, 0, 0)}, boundaryCondition});
     Kokkos::fence();
 }
 
-DiscreteField::DiscreteField(std::string const& label,
-                             DiscreteGrid const& discreteGrid,
-                             std::array<DOFCategory, AMREX_SPACEDIM> const& dofCategory,
-                             amrex::BoxArray ba,
-                             amrex::DistributionMapping dm,
-                             Impl::BoundaryConditionConfiguration const& bcConf) :
+DiscreteField::DiscreteField (std::string const& label,
+                              DiscreteGrid const& discreteGrid,
+                              std::array<DOFCategory, AMREX_SPACEDIM> const& dofCategory,
+                              amrex::BoxArray ba,
+                              amrex::DistributionMapping dm,
+                              Impl::BoundaryConditionConfiguration const& bcConf) :
     m_discreteGrid{discreteGrid}
 {
     if (ba.size() < amrex::ParallelContext::NProcsAll())
@@ -163,7 +163,7 @@ DiscreteField::DiscreteField(std::string const& label,
                      "Reduce ComputationalDomain.maxGridSize or number of MPI processes");
     }
     ba.convert(Impl::to_amrex_idx_type(m_discreteGrid));
-    amrex::MultiFab data{ba, dm, 1, 0};
+    amrex::MultiFab data{ba, dm, /*ncomp=*/1, /*ngrow=*/0};
     amrex::GpuBndryFuncFab<Forms::BoundaryCondition> bc{Forms::BoundaryCondition{
         Impl::to_amrex_idx_type(discrete_grid()), bcConf.m_extrapolationDegree, bcConf.m_grid}};
     for (auto dir : {AMREX_D_DECL(Direction::xDir, Direction::yDir, Direction::zDir)})
@@ -172,7 +172,7 @@ DiscreteField::DiscreteField(std::string const& label,
             not(bcConf.m_bcRec.lo(dir) == amrex::BCType::int_dir or
                 bcConf.m_bcRec.hi(dir) == amrex::BCType::int_dir))
         {
-            throw std::invalid_argument (
+            throw std::invalid_argument(
                 "ERROR: Boundary conditions are not periodic but domain is configured to be "
                 "periodic!");
         }
@@ -180,27 +180,27 @@ DiscreteField::DiscreteField(std::string const& label,
     amrex::PhysBCFunct<amrex::GpuBndryFuncFab<Forms::BoundaryCondition>> boundaryCondition{
         Impl::to_amrex_geometry(discrete_grid()), amrex::Vector<amrex::BCRec>{bcConf.m_bcRec}, bc};
     m_data = std::make_shared<Impl::DiscreteFieldData>(Impl::DiscreteFieldData{
-        label, std::move (data), m_discreteGrid, Impl::convert_to_int(dofCategory),
+        label, std::move(data), m_discreteGrid, Impl::convert_to_int(dofCategory),
         std::array<int, AMREX_SPACEDIM>{AMREX_D_DECL(0, 0, 0)}, boundaryCondition});
     Kokkos::fence();
 };
 
-DiscreteField::DiscreteField(std::shared_ptr<Impl::DiscreteFieldData> const& data) :
+DiscreteField::DiscreteField (std::shared_ptr<Impl::DiscreteFieldData> const& data) :
     m_data{data}, m_discreteGrid{data->m_discreteGrid}
 {
 }
 
-amrex::MultiFab const& DiscreteField::multi_fab() const { return m_data->m_data; }
-amrex::MultiFab& DiscreteField::multi_fab() { return m_data->m_data; }
+amrex::MultiFab const& DiscreteField::multi_fab () const { return m_data->m_data; }
+amrex::MultiFab& DiscreteField::multi_fab () { return m_data->m_data; }
 //! @endcond
 
-amrex::Box const& DiscreteField::select_box(amrex::MFIter const& mfi)
+amrex::Box const& DiscreteField::select_box (amrex::MFIter const& mfi)
 {
     // Check normally done by AMReX when setting a view with mfi
     AMREX_ASSERT(this->multi_fab().DistributionMap() == mfi.DistributionMap());
     return this->select_box(mfi.index());
 }
-amrex::Box const& DiscreteField::select_box(int index)
+amrex::Box const& DiscreteField::select_box (int index)
 {
     amrex::Array4<amrex::Real> view{this->multi_fab().array(index)};
     amrex::Dim3 min{amrex::lbound(view)};
@@ -209,12 +209,12 @@ amrex::Box const& DiscreteField::select_box(int index)
     m_selectedBoxIdx = index;
     return this->multi_fab()[index].box();
 }
-amrex::Box const& DiscreteField::selected_box() const
+amrex::Box const& DiscreteField::selected_box () const
 {
     return m_data->m_data.get(m_selectedBoxIdx).box();
 };
 
-std::array<int, AMREX_SPACEDIM> DiscreteField::ghost_width() const { return m_data->m_ghostWidth; }
+std::array<int, AMREX_SPACEDIM> DiscreteField::ghost_width () const { return m_data->m_ghostWidth; }
 
 void DiscreteField::apply_boundary_conditions (std::array<size_t, AMREX_SPACEDIM> width)
 {
@@ -237,8 +237,9 @@ void DiscreteField::apply_boundary_conditions (std::array<size_t, AMREX_SPACEDIM
     {
         amrex::BoxArray ba{this->multi_fab().boxArray()};
         amrex::DistributionMapping dm{this->multi_fab().DistributionMap()};
-        amrex::MultiFab dataNew{ba, dm, 1, ng};
-        dataNew.LocalCopy(this->multi_fab(), 0, 0, 1, amrex::IntVect{0});
+        amrex::MultiFab dataNew{ba, dm, /*ncomp=*/1, ng};
+        dataNew.LocalCopy(this->multi_fab(), /*scomp=*/0, /*dcomp=*/0, /*ncomp=*/1,
+                          amrex::IntVect{0});
         m_data->m_data = std::move(dataNew);
         m_view = View{};
         m_selectedBoxIdx = std::numeric_limits<int>::min();
@@ -258,7 +259,7 @@ void DiscreteField::apply_boundary_conditions (std::array<size_t, AMREX_SPACEDIM
 }
 
 //! @cond EXCLUDE_API_DOC
-DiscreteVectorField::DiscreteVectorField(
+DiscreteVectorField::DiscreteVectorField (
     std::string const& label,
     Io::Parameters& params,
     std::array<DiscreteGrid, 3> const& discreteGrid,
@@ -274,7 +275,7 @@ DiscreteVectorField::DiscreteVectorField(
 {
 }
 
-DiscreteVectorField::DiscreteVectorField(
+DiscreteVectorField::DiscreteVectorField (
     std::string const& label,
     std::array<DiscreteGrid, 3> const discreteGrid,
     std::array<std::array<DiscreteField::DOFCategory, AMREX_SPACEDIM>, 3> const& dofCategory,
@@ -291,14 +292,17 @@ DiscreteVectorField::DiscreteVectorField(
 {
 }
 
-amrex::MultiFab const& DiscreteVectorField::multi_fab(Direction dir) const
+amrex::MultiFab const& DiscreteVectorField::multi_fab (Direction dir) const
 {
     return m_fields[dir].multi_fab();
 }
-amrex::MultiFab& DiscreteVectorField::multi_fab(Direction dir) { return m_fields[dir].multi_fab(); }
+amrex::MultiFab& DiscreteVectorField::multi_fab (Direction dir)
+{
+    return m_fields[dir].multi_fab();
+}
 //! @endcond
 
-std::array<amrex::Box, 3> const DiscreteVectorField::select_box(amrex::MFIter const& mfi)
+std::array<amrex::Box, 3> const DiscreteVectorField::select_box (amrex::MFIter const& mfi)
 {
     for (Direction dir : {Direction::xDir, Direction::yDir, Direction::zDir})
     {
@@ -307,7 +311,7 @@ std::array<amrex::Box, 3> const DiscreteVectorField::select_box(amrex::MFIter co
     }
     return this->select_box(mfi.index());
 }
-std::array<amrex::Box, 3> const DiscreteVectorField::select_box(int index)
+std::array<amrex::Box, 3> const DiscreteVectorField::select_box (int index)
 {
     std::array<amrex::Box, 3> boxes{};
     for (Direction dir : {Direction::xDir, Direction::yDir, Direction::zDir})
@@ -317,7 +321,7 @@ std::array<amrex::Box, 3> const DiscreteVectorField::select_box(int index)
     return boxes;
 }
 
-amrex::Box const& DiscreteVectorField::selected_box(Direction dir) const
+amrex::Box const& DiscreteVectorField::selected_box (Direction dir) const
 {
     return m_fields[dir].selected_box();
 }
@@ -491,7 +495,7 @@ void deserialize_from (DiscreteField& f, H5GroupHandle const& fieldGroup, Discre
     H5Aread(dofCategory.h5id(), H5T_NATIVE_INT, &dofCategoryValue);
     if (dofCategoryValue != f.dof_category())
     {
-        throw std::runtime_error (
+        throw std::runtime_error(
             "H5ReadError: DOF category in file does not match DOF category of discrete field");
     }
 
@@ -565,8 +569,8 @@ void deserialize (DiscreteVectorField& vf, H5FileHandle const& io, DiscreteTime 
 #endif
 }
 
-DiscreteFieldFunctionParser::DiscreteFieldFunctionParser(std::string const& label,
-                                                         Io::Parameters& params)
+DiscreteFieldFunctionParser::DiscreteFieldFunctionParser (std::string const& label,
+                                                          Io::Parameters& params)
 {
     std::string fullLabel{"FunctionParser." + label};
     auto [parser, function] = Utils::parse_function(fullLabel, params);
@@ -574,7 +578,7 @@ DiscreteFieldFunctionParser::DiscreteFieldFunctionParser(std::string const& labe
     m_function = function;
 }
 
-DiscreteVectorFieldFunctionParser::DiscreteVectorFieldFunctionParser(
+DiscreteVectorFieldFunctionParser::DiscreteVectorFieldFunctionParser (
     std::array<std::string, 3> const& label, Io::Parameters& params)
 {
     std::array<std::string, 3> fullLabels{};
@@ -653,7 +657,8 @@ void fill_random (DiscreteVectorField& field)
 
 void copy (DiscreteField& a, DiscreteField const& b)
 {
-    amrex::LocalCopy(a.multi_fab(), b.multi_fab(), 0, 0, 1, amrex::IntVect{0});
+    amrex::LocalCopy(a.multi_fab(), b.multi_fab(), /*scomp=*/0, /*dcomp=*/0, /*ncomp=*/1,
+                     amrex::IntVect{0});
 }
 void copy (DiscreteVectorField& a, DiscreteVectorField const& b)
 {
@@ -733,8 +738,8 @@ void linear_combination (DiscreteField& result,
                          amrex::Real b,
                          DiscreteField const& field2)
 {
-    amrex::LinComb(result.multi_fab(), a, field1.multi_fab(), 0, b, field2.multi_fab(), 0, 0, 1,
-                   amrex::IntVect{AMREX_D_DECL(0, 0, 0)});
+    amrex::LinComb(result.multi_fab(), a, field1.multi_fab(), /*acomp=*/0, b, field2.multi_fab(),
+                   /*bcomp=*/0, /*dcomp=*/0, /*ncomp=*/1, amrex::IntVect{AMREX_D_DECL(0, 0, 0)});
 }
 
 void linear_combination (DiscreteVectorField& result,
@@ -753,7 +758,8 @@ amrex::Real dot_product (DiscreteField const& a, DiscreteField const& b)
 {
     auto mask =
         amrex::OwnerMask(a.multi_fab(), Gempic::Impl::to_amrex_periodicity(a.discrete_grid()));
-    return amrex::MultiFab::Dot(*mask, a.multi_fab(), 0, b.multi_fab(), 0, 1, 0);
+    return amrex::MultiFab::Dot(*mask, a.multi_fab(), /*xcomp=*/0, b.multi_fab(), /*ycomp=*/0,
+                                /*numcomp=*/1, /*nghost=*/0);
 }
 
 amrex::Real dot_product (DiscreteVectorField const& a, DiscreteVectorField const& b)
@@ -833,7 +839,7 @@ void override_sync (DiscreteVectorField& a)
 
 namespace Forms
 {
-DeRhamComplex::DeRhamComplex(ComputationalDomain const& infra, int const hodgeDegree)
+DeRhamComplex::DeRhamComplex (ComputationalDomain const& infra, int const hodgeDegree)
 /*  :
   m_fieldRegistry(std::make_unique<FieldRegistry>())*/
 {

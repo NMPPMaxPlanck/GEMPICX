@@ -56,10 +56,10 @@ public:
      * @param[in] isLastType is this the last type in the group?
      * @param[in] fileName default file name suggested by MultiReducedDiagnostics
      */
-    GaussError(std::string const& rdName,
-               int& indexNum,
-               bool isLastType,
-               std::string const& fileName) :
+    GaussError (std::string const& rdName,
+                int& indexNum,
+                bool isLastType,
+                std::string const& fileName) :
         ReducedDiagnostics<vdim, degx, degy, degz, ndata>(rdName, indexNum, isLastType, fileName)
     {
         Kokkos::Profiling::ScopedRegion region("Gempic::Io::GaussError::GaussError()");
@@ -229,11 +229,10 @@ private:
         }
 
         amrex::MultiFab difference(divD.m_data.boxArray(), divD.m_data.DistributionMap(),
-                                   divD.m_data.nComp(), 0);
-        int srcComp{0};
-        int dstComp{0};
-        amrex::Copy(difference, divD.m_data, srcComp, dstComp, divD.m_data.nComp(), 0);
-        difference.minus(rho.m_data, srcComp, difference.nComp(), 0);
+                                   divD.m_data.nComp(), /*ngrow=*/0);
+        amrex::Copy(difference, divD.m_data, /*srccomp=*/0, /*dstcomp=*/0, divD.m_data.nComp(),
+                    /*nghost=*/0);
+        difference.minus(rho.m_data, /*strt_comp=*/0, difference.nComp(), /*nghost=*/0);
         amrex::Real diffNorm = Gempic::Utils::gempic_norm(difference, infra, 2);
 
         this->m_data[0] = diffNorm;
