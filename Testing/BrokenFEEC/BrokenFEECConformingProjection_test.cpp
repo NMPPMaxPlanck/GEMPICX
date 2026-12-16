@@ -75,10 +75,11 @@ void expect_conforming (Field const& field)
     for (int fieldDir = 0; fieldDir < Field::s_nDirections; ++fieldDir)
     {
         amrex::MultiFab const& mf{field.multi_fab(fieldDir)};
-        amrex::MultiFab difference{mf.boxArray(), mf.DistributionMap(), 1, 0};
-        amrex::MultiFab::Copy(difference, mf, 0, 0, 1, 0);
+        amrex::MultiFab difference{mf.boxArray(), mf.DistributionMap(), /*ncomp=*/1, /*ngrow=*/0};
+        amrex::MultiFab::Copy(difference, mf, /*srccomp=*/0, /*dstcomp=*/0, /*numcomp=*/1,
+                              /*nghost=*/0);
         make_conforming(difference, field.spaces());
-        difference.minus(mf, 0, 1, 0);
+        difference.minus(mf, /*strt_comp=*/0, /*num_comp=*/1, /*nghost=*/0);
         // The copies differ by the rounding of the sums in AverageSync
         EXPECT_LE(difference.norm0(), 1e-14 * mf.norm0()) << "field direction " << fieldDir;
     }
@@ -93,11 +94,13 @@ void expect_inside_patches (Primal const& x, Primal const& px)
     {
         // A x: zeroing before averaging is equivalent, all copies of a PEC-face DOF lie on the face
         amrex::MultiFab difference{x.multi_fab(fieldDir).boxArray(),
-                                   x.multi_fab(fieldDir).DistributionMap(), 1, 0};
-        amrex::MultiFab::Copy(difference, x.multi_fab(fieldDir), 0, 0, 1, 0);
+                                   x.multi_fab(fieldDir).DistributionMap(), /*ncomp=*/1,
+                                   /*ngrow=*/0};
+        amrex::MultiFab::Copy(difference, x.multi_fab(fieldDir), /*srccomp=*/0, /*dstcomp=*/0,
+                              /*numcomp=*/1, /*nghost=*/0);
         zero_pec_faces(difference, x.spaces());
         difference.AverageSync(x.spaces().periodicity());
-        difference.minus(px.multi_fab(fieldDir), 0, 1, 0);
+        difference.minus(px.multi_fab(fieldDir), /*strt_comp=*/0, /*num_comp=*/1, /*nghost=*/0);
         // Rounding of the sums in AverageSync (not bitwise reproducible on the GPU)
         amrex::Real const tolerance{1e-14 * px.multi_fab(fieldDir).norm0()};
         for (amrex::MFIter mfi{difference}; mfi.isValid(); ++mfi)
@@ -150,14 +153,18 @@ void expect_moments (Primal const& difference, int r)
                 continue;
             }
             amrex::MultiFab product{mq.multi_fab(fieldDir).boxArray(),
-                                    mq.multi_fab(fieldDir).DistributionMap(), 1, 0};
-            amrex::MultiFab::Copy(product, difference.multi_fab(fieldDir), 0, 0, 1, 0);
-            amrex::MultiFab::Multiply(product, mq.multi_fab(fieldDir), 0, 0, 1, 0);
+                                    mq.multi_fab(fieldDir).DistributionMap(), /*ncomp=*/1,
+                                    /*ngrow=*/0};
+            amrex::MultiFab::Copy(product, difference.multi_fab(fieldDir), /*srccomp=*/0,
+                                  /*dstcomp=*/0, /*numcomp=*/1, /*nghost=*/0);
+            amrex::MultiFab::Multiply(product, mq.multi_fab(fieldDir), /*srccomp=*/0, /*dstcomp=*/0,
+                                      /*numcomp=*/1, /*nghost=*/0);
             for (amrex::MFIter mfi{product}; mfi.isValid(); ++mfi)
             {
                 amrex::Box const box{mfi.validbox()};
                 amrex::Real const sum{product[mfi].sum<amrex::RunOn::Device>(box, 0)};
-                amrex::Real const scale{product[mfi].norm<amrex::RunOn::Device>(box, 1, 0, 1)};
+                amrex::Real const scale{
+                    product[mfi].norm<amrex::RunOn::Device>(box, 1, 0, /*numcomp=*/1)};
                 EXPECT_LE(std::abs(sum), 1e-12 * scale)
                     << "moment exponents " << amrex::IntVect{monomial.m_exponents}
                     << ", field direction " << fieldDir << ", box " << mfi.index();

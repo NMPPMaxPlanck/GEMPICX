@@ -42,7 +42,7 @@ if string_matches ${CLUSTER} "RAVEN"; then
     module load openmpi/5.0 openmpi_gpu/5.0
     module load hdf5-mpi
     module load mkl/2024.0
-    module load clang/18
+    module load clang/21
 elif string_matches ${CLUSTER} "VIPER"; then
     #  see  https://docs.mpcdf.mpg.de/doc/computing/viper-gpu-user-guide.html#recommended-compiler-and-mpi-software-stack-on-viper-gpu
     # problem: The $CLUSTER environment variable is the same for viper-cpu and
@@ -63,7 +63,7 @@ elif string_matches ${CLUSTER} "VIPER"; then
         module load intel/2025.1
         module load impi/2021.15
         module load mkl/2025.1
-        module load clang/18
+        module load clang/21
         module load gcc/15
         export GEMPIC_VIPER_LOADED="true"
     fi
