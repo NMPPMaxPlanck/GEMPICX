@@ -88,11 +88,17 @@ struct BandedMatrixView
         for (int i = 0; i < m_size; ++i)
         {
             amrex::Real sum{0.0};
-            for (int o = 0; o < halfBandwidth; ++o)
+            // The operator[] of std::array<T, 0> is not constexpr in libstdc++ 15, hence not
+            // implicitly __host__ __device__ in HIP: it must not even appear in device code
+            if constexpr (halfBandwidth > 0)
             {
-                if (i - halfBandwidth + o >= 0)
+                for (int o = 0; o < halfBandwidth; ++o)
                 {
-                    sum += m_a[band_index(i, i - halfBandwidth + o, halfBandwidth)] * previous[o];
+                    if (i - halfBandwidth + o >= 0)
+                    {
+                        sum +=
+                            m_a[band_index(i, i - halfBandwidth + o, halfBandwidth)] * previous[o];
+                    }
                 }
             }
             for (int j = i; j <= i + halfBandwidth; ++j)
