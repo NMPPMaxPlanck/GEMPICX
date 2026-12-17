@@ -1,6 +1,7 @@
 set(TMP_TEST_SOURCES
   ParticleIterator_test.cpp
   ParticleIO_test.cpp
+  ParticleSort_test.cpp
     )
 if("${AMReX_SPACEDIM}" STREQUAL "3")
   LIST(APPEND TMP_TEST_SOURCES Sampler_test.cpp)

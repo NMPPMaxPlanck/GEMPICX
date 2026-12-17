@@ -273,9 +273,14 @@ Particle.speciesNames = any_names yOU WANT # String vector. No default.
 Particle.sampler = PseudoRandom # String. Default is PseudoRandom.
                                 # Can be PseudoRandom|PseudoRandomBox|Sobol|Rejection|RejectionSobol
 Particle.seed = 1234 # Integer. Default is 925.
-# Number of particles per cell
+Particle.sortIntervalGPU = 10 # Integer. Sort particles for deposition every N steps (0: never).
+                              # Default 10. Ignored in CPU builds.
+Particle.sortIndexTypeGPU = mixed # String: cell|node|mixed. Default mixed.
+
 # Parameters for the first species
 Particle.{speciesName}.sampler = Sobol # overrides general sampling scheme for {speciesName}.
+Particle.{speciesName}.sortIntervalGPU = 20 # overrides Particle.sortIntervalGPU for {speciesName}.
+Particle.{speciesName}.sortIndexTypeGPU = cell # overrides Particle.sortIndexTypeGPU for {speciesName}.
 Particle.{speciesName}.nPartPerCell = 10 # Integer. No default.
 Particle.{speciesName}.charge = -1.0 # Real. Default 1.0.
 Particle.{speciesName}.mass = 1.0 # Real. Default 1.0.
