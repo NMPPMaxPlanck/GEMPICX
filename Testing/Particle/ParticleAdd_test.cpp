@@ -29,6 +29,7 @@ int main (int argc, char* argv[])
 
 TEST(ParticleAddTest, AddAndWriteParticles)
 {
+    Io::Parameters parameters{};
     int constexpr vDim{0};
     int constexpr nData{1};
 

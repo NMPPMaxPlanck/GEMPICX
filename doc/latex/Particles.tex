@@ -76,6 +76,15 @@ for (auto const& particleSpecies : particles)
 }
 \end{lstlisting}
 
+\section{Sorting for Deposition}\label{sec:ParticleSorting}
+On GPUs, the particle loops deposit with atomic additions and gather fields from global memory. Both are faster when the particles that neighboring threads process lie in neighboring cells and not all in the same cell.
+\lstinline{ParticleSpecies::sort_if_due(timeStep)} reorders the particles of every box with \lstinline{amrex::ParticleContainer::SortParticlesForDeposition} if \lstinline{timeStep} is a multiple of \lstinline{Particle.sortIntervalGPU} (input parameters in \ref{sec:ParticleInput}). Sorting only changes the order of the particles in memory, so results change at round-off level (the order of the atomic additions).
+
+AMReX sorts into bins and interleaves them: consecutive particles come from consecutive bins, so a warp touches neighboring cells but does not add into the same cell. The index type selects the bins: \lstinline{cell} (the grid cells), \lstinline{node} (dual cells around the nodes) or \lstinline{mixed} (half cells, 2 sub-bins per direction).
+
+\begin{attention}
+    AMReX implements the sort only for CUDA and HIP, so CPU builds do not sort: they read and check \lstinline{Particle.sortIntervalGPU} and \lstinline{Particle.sortIndexTypeGPU} but ignore them, and \lstinline{sort_if_due} does nothing. The same input file serves CPU and GPU builds.
+\end{attention}
 
 \section{Particle Samplers}
 At the moment, particles can be initiated with pseudo-random, quasi-random, and rejection samplers outside of tests.

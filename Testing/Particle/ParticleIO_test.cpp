@@ -20,6 +20,7 @@ using namespace Particle;
 
 TEST(ParticleIOTest, WriteAndReadParticles)
 {
+    Io::Parameters parameters{};
     int constexpr vDim{0};
     int constexpr nData{1};
 
@@ -125,6 +126,7 @@ void kill_single_particle (std::unique_ptr<ParticleSpecies<vDim, nData>>& partic
 
 TEST(ParticleIOTest, WriteAndReadIntoNonEmptyContainer)
 {
+    Io::Parameters parameters{};
     int constexpr vDim{0};
     int constexpr nData{1};
 
@@ -194,6 +196,7 @@ void solve_pendulums (std::unique_ptr<ParticleSpecies<vDim, nData>>& particles, 
 
 TEST(ParticleIOTest, SolverCheckpoint)
 {
+    Io::Parameters parameters{};
     int constexpr vDim{AMREX_SPACEDIM};
     int constexpr nIterations{100};
     double const tol = 1e-10;

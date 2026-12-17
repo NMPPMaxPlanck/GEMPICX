@@ -5,6 +5,8 @@
 #ifndef PARTICLE_GROUPS_H_
 #define PARTICLE_GROUPS_H_
 
+#include <string>
+
 #include <Kokkos_Profiling_ScopedRegion.hpp>
 
 #include <AMReX.H>
@@ -91,6 +93,50 @@ private:
     amrex::ParticleReal m_mass = 1;
     std::string m_name = "particles";
     amrex::Vector<std::string> m_compNames = {"vx", "vy", "vz", "weight"};
+    int m_sortIntervalGPU{10};
+    // AMReX index type: bins are cells (0), dual cells around nodes (1), or half cells (2)
+    int m_sortIndexTypeGPU{2};
+
+    /**
+     * Reads Particle.sortIntervalGPU and Particle.sortIndexTypeGPU, overridden by
+     * {speciesScope}.sortIntervalGPU and {speciesScope}.sortIndexTypeGPU unless speciesScope is
+     * empty. CPU builds read and check them too, so that one input file serves both builds.
+     */
+    void read_sort_parameters (std::string const& speciesScope)
+    {
+        std::string indexType{"mixed"};
+        Io::Parameters globalParams("Particle");
+        globalParams.get_or_set("sortIntervalGPU", m_sortIntervalGPU);
+        globalParams.get_or_set("sortIndexTypeGPU", indexType);
+        std::string scopes{"Particle"};
+        if (!speciesScope.empty())
+        {
+            Io::Parameters params(speciesScope, "class ParticleSpecies (" + m_name + ')');
+            params.get_or_set("sortIntervalGPU", m_sortIntervalGPU);
+            params.get_or_set("sortIndexTypeGPU", indexType);
+            scopes += " / " + speciesScope;
+        }
+
+        GEMPIC_ALWAYS_ASSERT_WITH_MESSAGE(
+            m_sortIntervalGPU >= 0, "sortIntervalGPU (" + scopes + ") must be >= 0 (0: never)");
+        if (indexType == "cell")
+        {
+            m_sortIndexTypeGPU = 0;
+        }
+        else if (indexType == "node")
+        {
+            m_sortIndexTypeGPU = 1;
+        }
+        else if (indexType == "mixed")
+        {
+            m_sortIndexTypeGPU = 2;
+        }
+        else
+        {
+            GEMPIC_ERROR("sortIndexTypeGPU (" + scopes + ") must be cell, node or mixed, not " +
+                         indexType);
+        }
+    }
 
 public:
     amrex::ParticleReal get_charge () const { return m_charge; }
@@ -141,12 +187,14 @@ public:
         m_charge = charge;
         m_mass = mass;
         m_name = name;
+        read_sort_parameters("Particle." + name);
     }
     ParticleSpecies (amrex::Real charge, amrex::Real mass, ComputationalDomain const& ifr) :
         ParticleSpecies(ifr.m_geom, ifr.m_distriMap, ifr.m_grid)
     {
         m_charge = charge;
         m_mass = mass;
+        read_sort_parameters("");
     }
 
     ParticleSpecies (int species, ComputationalDomain const& ifr) :
@@ -157,6 +205,7 @@ public:
         params.get_or_set("charge", m_charge);
         params.get_or_set("mass", m_mass);
         params.get_or_set("name", m_name);
+        read_sort_parameters(specString);
     }
 
     ParticleSpecies (std::string const& speciesName, ComputationalDomain const& ifr) :
@@ -168,6 +217,7 @@ public:
         params.get_or_set("charge", m_charge);
         params.get_or_set("mass", m_mass);
         params.get_or_set("compNames", m_compNames);
+        read_sort_parameters(specString);
     }
 
     // constructors for multi level simulations
@@ -183,6 +233,7 @@ public:
         m_charge = charge;
         m_mass = mass;
         m_name = name;
+        read_sort_parameters("Particle." + name);
     }
 
     ParticleSpecies (std::string const& speciesName,
@@ -198,6 +249,7 @@ public:
         params.get_or_set("charge", m_charge);
         params.get_or_set("mass", m_mass);
         params.get_or_set("compNames", m_compNames);
+        read_sort_parameters(specString);
     }
 
     /**
@@ -246,7 +298,27 @@ public:
         this->m_mass = source.get_mass();
         this->m_name = source.get_name();
         this->m_compNames = source.get_comp_names();
+        this->m_sortIntervalGPU = source.m_sortIntervalGPU;
+        this->m_sortIndexTypeGPU = source.m_sortIndexTypeGPU;
         this->copyParticles(source, local);
+    }
+
+    /**
+     * Sorts the particles of every box for deposition (amrex SortParticlesForDeposition) if
+     * @p timeStep is a multiple of sortIntervalGPU. Call it once per time step, after
+     * Redistribute and before the particles are pushed and deposited. Does nothing in CPU builds:
+     * AMReX implements the sort only for CUDA and HIP.
+     */
+    void sort_if_due ([[maybe_unused]] int timeStep)
+    {
+#ifdef AMREX_USE_GPU
+        if (m_sortIntervalGPU > 0 && timeStep % m_sortIntervalGPU == 0)
+        {
+            Kokkos::Profiling::ScopedRegion region(
+                "Gempic::Particle::ParticleSpecies::sort_if_due()");
+            this->SortParticlesForDeposition(amrex::IntVect(m_sortIndexTypeGPU));
+        }
+#endif
     }
 
     Impl::ParticleSpeciesIterator<vDim, nData> begin (int level = 0)

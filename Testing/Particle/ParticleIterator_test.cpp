@@ -21,6 +21,7 @@ protected:
     // Number of species
     static int const s_vDim{0};
 
+    Io::Parameters m_parameters{};
     amrex::Real m_charge{0.5};
     amrex::Real m_mass{1};
 

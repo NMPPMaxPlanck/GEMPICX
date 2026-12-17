@@ -155,6 +155,13 @@ int main (int argc, char* argv[])
 
             for (int tStep = 0; tStep < nSteps; tStep++)
             {
+                // Sorting for efficient depositions on GPU. Particles are in their boxes from
+                // the Redistribute of the last step or the sampling
+                for (auto const& particleSpecies : particles)
+                {
+                    particleSpecies->sort_if_due(tStep);
+                }
+
                 // Solve Ampere-Maxwell with no current
                 // This step is equivalent to the apply_h_B step
                 // in the Hamiltonian Splitting scheme
