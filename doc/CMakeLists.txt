@@ -10,9 +10,8 @@
 # ToDo: Automatically detect file which are to be converted with pandoc
 # Opt out if a file should not be used.
 list(APPEND GEMPIC_RST_TEX_FILES MaxwellDiscreteForms.rst Examples.rst DeRhamComplexes.rst CodeUnits.rst FormsAndOperators.rst ParticleMesh.rst TimeLoops.rst GoogleTest.rst CodeStyle.rst MachineInstructions.rst InputFiles.rst ContributingToDoc.rst Diagnostics.rst CodeEditorVSCode.rst Particles.rst FieldSolvers.rst Filter.rst DispersionRelation.rst Profiling.rst)
-cmake_policy(SET CMP0094 NEW)
 set(GEMPIC_DOC_SOURCE ${CMAKE_CURRENT_SOURCE_DIR})
-find_package(Python3 REQUIRED)
+find_package(Python3 3.11 REQUIRED)
 
 set(GEMPIC_EXTERNAL_DOC_DATA ${GEMPIC_DOC_SOURCE}/_static/graphics)
 add_custom_command(OUTPUT ${GEMPIC_EXTERNAL_DOC_DATA}
@@ -50,6 +49,7 @@ execute_process(
 if(SPHINX_AND_BREATHE_NOT_FOUND)
   message(FATAL_ERROR 
   "Sphinx and/or Breathe not found with ${Python3_EXECUTABLE}. If you have a virtual environment, did you activate it?\n"
+  "Install the Python packages with: pip install --group ${PROJECT_SOURCE_DIR}/pyproject.toml:docs\n"
   "${Python3_EXECUTABLE} -c 'import sphinx; import breathe'\n"
   "${PYTHON_MODULE_ERROR}\n"
   )

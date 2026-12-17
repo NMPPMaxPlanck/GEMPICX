@@ -32,20 +32,23 @@ in Garching, Germany.
 
 # Building and Installing GEMPICX
 ### Requirements
-- [AMReX](https://github.com/AMReX-Codes/amrex)
-- [HDF5](https://github.com/HDFGroup/hdf5)
-- [CMake](https://cmake.org/cmake/help/latest/index.html)
+- C++20 compiler: GCC >= 10.4, Clang >= 14 or Intel oneAPI (icpx) >= 2022.0
+- GPU builds: CUDA >= 12.2 or ROCm (HIP) >= 6.2
+- MPI
+- [CMake](https://cmake.org/cmake/help/latest/index.html) >= 3.26, [Git](https://git-scm.com/)
+- Optional: [FFTW3](https://www.fftw.org/) in double and single precision, both required by AMReX
+  (CPU builds); without it the FFT Poisson solver is not available. GPU builds use cuFFT or rocFFT.
+- [AMReX](https://github.com/AMReX-Codes/amrex), [Kokkos](https://github.com/kokkos/kokkos),
+  [HDF5](https://github.com/HDFGroup/hdf5), [hypre](https://github.com/hypre-space/hypre) (CPU builds in 2D and 3D) and
+  [GoogleTest](https://github.com/google/googletest) are used if installed and otherwise downloaded
+  and built during configuration; the versions are set in [`cmake/`](cmake).
 - Documentation:
   - [Doxygen](https://doxygen.org)
-  - [Pandoc](https://pandoc.org/)
+  - [Pandoc](https://pandoc.org/) (2.19 <= version < 3 or version > 3.1.6)
   - curl
-  - Python 3
-    - [Sphinx](https://sphinx-doc.org)
-    - [Breathe](https://breathe.readthedocs.io/en/latest/)
-- Postprocessing:
-  - Python 3
-  - [Graphviz](http://graphviz.org/) (for graphical visualization of objects)
-
+- Python >= 3.11 with the packages of the dependency groups in [`pyproject.toml`](pyproject.toml):
+  `docs`, `test`, `examples`, `sanitize`, and `dev` with all of them. Install a group with
+  pip >= 25.1, e.g. `pip install --group docs`.
 
 ## Building with Presets
 For systems on which the GEMPICX code is run regularly by multiple users we provide [cmake-presets](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html). So far this is implemented for the Raven Cluster of the MPCDF, Clang for MacOS and GCC for Linux. These presets are defined in the [CMakePresets](./CMakePresets.json) file. The presets might work on other systems as well, but this is not guaranteed.
