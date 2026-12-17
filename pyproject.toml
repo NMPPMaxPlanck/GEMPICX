@@ -1,0 +1,21 @@
+# Python packages used with GEMPICX, which is not a Python package itself (hence no [project]).
+# Install a group into the active environment with pip >= 25.1, from the repository root:
+#   pip install --group docs
+# or from elsewhere: pip install --group /PATH/TO/GEMPICX/pyproject.toml:docs
+
+[dependency-groups]
+# Documentation (cmake --preset documentation; target doc)
+docs = ["breathe", "sphinx", "sphinx_rtd_theme"]
+# ReadParticles.py (ctest ParticlePlotFile_test), RelativisticDistribution.py (Sampler_test)
+test = ["numpy", "scipy"]
+# Scripts in Examples/ (plots, post-processing, dispersion relations)
+examples = ["matplotlib", "mpmath", "numpy", "pandas", "scipy", "sympy", "yt"]
+# scripts/sanitize_with_python.py (clang-tidy fixes)
+sanitize = ["pyyaml"]
+# Everything above
+dev = [
+  { include-group = "docs" },
+  { include-group = "test" },
+  { include-group = "examples" },
+  { include-group = "sanitize" },
+]

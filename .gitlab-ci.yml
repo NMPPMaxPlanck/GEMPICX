@@ -364,7 +364,8 @@ style-test_cpu_3D:
     - dpkg -i pandoc-3.5-1-amd64.deb
     - python3 -m venv ./venv
     - source ./venv/bin/activate
-    - pip3 install sphinx breathe sphinx_rtd_theme
+    - pip3 install --upgrade pip
+    - pip3 install --group docs
 
 warning-check_documentation:
   extends: .documentation
@@ -389,6 +390,7 @@ pages:
         paths:
           - doc/**/*
           - Src/**/*
+          - pyproject.toml
         compare_to: $CI_COMMIT_BEFORE_SHA
   script:
     - configure_build "--preset documentation" 1
